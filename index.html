@@ -287,7 +287,7 @@
       }
     }
 
-    /* Верхняя панель: слева юзернейм + язык (без глобуса), справа хешрейт и под ним монеты */
+    /* Верхняя панель: слева юзернейм с фото профиля, справа язык слева от хешрейта и монеты под хешрейтом */
     .top-hud {
       position: absolute;
       top: 9px;
@@ -301,11 +301,11 @@
       pointer-events: none;
     }
 
-    .top-left-group {
+    .top-right-group {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 6px;
-      min-width: 0;
+      flex-shrink: 0;
     }
 
     .top-right-stack {
@@ -320,9 +320,9 @@
       pointer-events: auto;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 5px 9px;
-      border-radius: 10px;
+      gap: 6px;
+      padding: 4px 10px 4px 5px;
+      border-radius: 11px;
       background: linear-gradient(180deg, rgba(24, 34, 20, 0.92) 0%, rgba(12, 17, 11, 0.94) 100%);
       border: 1px solid rgba(138, 255, 59, 0.45);
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65), inset 0 0 8px rgba(118, 255, 46, 0.14);
@@ -331,20 +331,35 @@
       color: #eaffd8;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
       backdrop-filter: blur(6px);
-      max-width: 132px;
+      max-width: 146px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    .player-gem {
-      width: 12px;
-      height: 12px;
-      border-radius: 3px;
-      transform: rotate(45deg);
-      background: linear-gradient(135deg, #c8ff8a 0%, #48d636 60%, #1b6e18 100%);
-      box-shadow: 0 0 7px rgba(124, 255, 48, 0.75);
+    .player-avatar-wrap {
+      position: relative;
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      overflow: hidden;
+      border: 1px solid rgba(168, 255, 92, 0.7);
+      background: linear-gradient(135deg, #2d5e24 0%, #122110 100%);
+      box-shadow: 0 0 8px rgba(124, 255, 48, 0.4);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 900;
+      color: #eaffd8;
       flex-shrink: 0;
+    }
+
+    .player-avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     #hud-username {
@@ -804,26 +819,29 @@
 <body>
   <div class="app">
     <header class="top-hud">
-      <div class="top-left-group">
-        <div class="player-badge" id="player-badge" title="Игрок">
-          <span class="player-gem"></span>
-          <span id="hud-username">@Miner</span>
-        </div>
-
-        <button type="button" class="lang-pill" id="lang-toggle">RU</button>
+      <div class="player-badge" id="player-badge" title="Игрок">
+        <span class="player-avatar-wrap" id="player-avatar-wrap">
+          <img id="player-avatar-img" class="player-avatar-img" alt="Аватар" style="display:none;" />
+          <span id="player-avatar-fallback">M</span>
+        </span>
+        <span id="hud-username">@Miner</span>
       </div>
 
-      <div class="top-right-stack">
-        <div class="hud-pill" id="hash-pill">
-          <span>⚒</span>
-          <span id="hud-hash">1.5 H</span>
-          <span class="hud-q">?</span>
-        </div>
+      <div class="top-right-group">
+        <button type="button" class="lang-pill" id="lang-toggle">RU</button>
 
-        <div class="hud-pill" id="coins-pill">
-          <span class="coin-dot"></span>
-          <span id="hud-coins">0</span>
-          <span class="hud-q">?</span>
+        <div class="top-right-stack">
+          <div class="hud-pill" id="hash-pill">
+            <span>⚒</span>
+            <span id="hud-hash">1.5 H</span>
+            <span class="hud-q">?</span>
+          </div>
+
+          <div class="hud-pill" id="coins-pill">
+            <span class="coin-dot"></span>
+            <span id="hud-coins">0</span>
+            <span class="hud-q">?</span>
+          </div>
         </div>
       </div>
     </header>
@@ -1014,14 +1032,48 @@
       lastTick: Date.now()
     };
 
+    function getTgUser() {
+      return tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+    }
+
     function getPlayerDisplayName() {
-      const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+      const user = getTgUser();
       if (user) {
         if (user.username) return `@${user.username}`;
         const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ').trim();
         if (fullName) return fullName;
       }
       return '@Miner';
+    }
+
+    function getPlayerInitial(displayName) {
+      const clean = (displayName || 'M').replace(/^@/, '').trim();
+      return (clean[0] || 'M').toUpperCase();
+    }
+
+    function renderPlayerProfile() {
+      const name = getPlayerDisplayName();
+      const user = getTgUser();
+      const imgEl = document.getElementById('player-avatar-img');
+      const fallbackEl = document.getElementById('player-avatar-fallback');
+
+      document.getElementById('hud-username').textContent = name;
+      fallbackEl.textContent = getPlayerInitial(name);
+
+      if (user && user.photo_url) {
+        imgEl.onload = () => {
+          imgEl.style.display = 'block';
+          fallbackEl.style.display = 'none';
+        };
+        imgEl.onerror = () => {
+          imgEl.style.display = 'none';
+          fallbackEl.style.display = 'inline';
+        };
+        imgEl.src = user.photo_url;
+      } else {
+        imgEl.style.display = 'none';
+        fallbackEl.style.display = 'inline';
+      }
     }
 
     function loadState() {
@@ -1183,7 +1235,7 @@
       const remainingCoins = Math.max(0, cap - state.storedCoins);
       const secToFull = ratePerSec > 0 ? remainingCoins / ratePerSec : 0;
 
-      document.getElementById('hud-username').textContent = getPlayerDisplayName();
+      renderPlayerProfile();
       document.getElementById('hud-coins').textContent = formatNum(state.coins);
       document.getElementById('hud-hash').textContent = `${currentH} H`;
       document.getElementById('lang-toggle').textContent = isEn ? 'EN' : 'RU';
