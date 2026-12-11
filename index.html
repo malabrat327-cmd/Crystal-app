@@ -124,89 +124,145 @@
       cursor: pointer;
     }
 
-    /* Интерактивные зоны зданий на экране Базы */
+    /* Компактные интерактивные рамки поверх домиков */
     .building-hotspot {
       position: absolute;
       z-index: 14;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: flex-end;
+      justify-content: center;
       background: transparent;
       border: none;
       cursor: pointer;
-      padding: 4px;
-      transition: transform 0.12s ease;
+      padding: 0;
+      transition: transform 0.14s ease;
     }
 
     .building-hotspot:active {
-      transform: scale(0.96);
+      transform: scale(0.95);
     }
 
-    /* Кузница — левый домик посередине */
+    /* Позиция у домика Кузница */
     .hotspot-forge {
-      left: 5%;
-      top: 52%;
-      width: 44%;
-      height: 22%;
+      left: 11%;
+      top: 56%;
+      width: auto;
+      height: auto;
     }
 
-    /* Склад — нижний центральный домик */
+    /* Позиция у домика Склад */
     .hotspot-storage {
-      left: 22%;
-      bottom: 4%;
-      width: 56%;
-      height: 21%;
+      left: 33%;
+      bottom: 5.5%;
+      width: auto;
+      height: auto;
     }
 
+    /* Узкая прозрачная рамка с бегущим по кругу зелёным неоновым пульсаром */
     .building-plate {
-      width: 100%;
-      max-width: 156px;
-      padding: 6px 10px;
+      position: relative;
+      min-width: 92px;
+      max-width: 122px;
+      padding: 5px 10px;
       border-radius: 12px;
-      background: rgba(18, 14, 10, 0.9);
-      border: 1px solid rgba(255, 198, 92, 0.42);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.72);
+      background: rgba(10, 16, 12, 0.34);
+      backdrop-filter: blur(2px);
       text-align: center;
-      backdrop-filter: blur(4px);
+      overflow: hidden;
+      z-index: 1;
+      box-shadow: 0 0 12px rgba(72, 255, 72, 0.22);
+      animation: pulsarGlow 2.2s ease-in-out infinite;
+    }
+
+    /* Вращающийся неоновый пульсар по периметру рамки */
+    .building-plate::before {
+      content: "";
+      position: absolute;
+      inset: -140%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        transparent 275deg,
+        rgba(110, 255, 64, 0.25) 300deg,
+        #8aff3b 335deg,
+        #e8ffbd 352deg,
+        #76ff2e 360deg
+      );
+      animation: orbitPulse 2.6s linear infinite;
+      z-index: -2;
+    }
+
+    /* Прозрачный внутренний слой, оставляющий видимой только неоновую рамку */
+    .building-plate::after {
+      content: "";
+      position: absolute;
+      inset: 1.5px;
+      border-radius: 10.5px;
+      background: rgba(10, 16, 12, 0.38);
+      z-index: -1;
+    }
+
+    @keyframes orbitPulse {
+      0% {
+        transform: rotate(0deg);
+      }
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes pulsarGlow {
+      0%, 100% {
+        box-shadow: 0 0 8px rgba(118, 255, 46, 0.25), inset 0 0 6px rgba(118, 255, 46, 0.12);
+      }
+      50% {
+        box-shadow: 0 0 18px rgba(138, 255, 59, 0.65), inset 0 0 10px rgba(138, 255, 59, 0.25);
+      }
     }
 
     .building-plate-title {
-      font-size: 13px;
+      font-size: 11.5px;
       font-weight: 800;
-      color: #fff4dc;
-      line-height: 1.2;
+      letter-spacing: 0.2px;
+      color: #f1ffe3;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 8px rgba(118, 255, 46, 0.45);
+      line-height: 1.15;
+      white-space: nowrap;
     }
 
     .building-plate-sub {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
-      color: #e0c389;
-      margin-top: 2px;
+      color: #b7ff85;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+      margin-top: 1px;
+      line-height: 1.1;
+      white-space: nowrap;
     }
 
     .mini-bar {
       width: 100%;
-      height: 6px;
+      height: 4px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.16);
       overflow: hidden;
-      margin-top: 5px;
+      margin-top: 4px;
     }
 
     .mini-bar-fill {
       height: 100%;
       width: 0%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #ffcf48, #ff8c1a);
+      background: linear-gradient(90deg, #7cff30, #d4ff75);
+      box-shadow: 0 0 6px rgba(124, 255, 48, 0.75);
       transition: width 0.25s ease;
     }
 
     .mini-bar-fill.full {
-      background: linear-gradient(90deg, #ff5959, #ff9924);
+      background: linear-gradient(90deg, #ff6b4a, #ffd24c);
     }
 
-    /* Общие стили выезжающих вкладок (Кузница и Склад) */
+    /* Выезжающие вкладки (Кузница и Склад) */
     .modal-backdrop {
       display: none;
       position: absolute;
@@ -609,7 +665,7 @@
         <div class="milestones-row" id="milestones-row"></div>
 
         <p class="sheet-footer-note" id="forge-footer-note">
-          ✦ Хешрейт ускоряет добычу монет и пригодится для будущих наград игры
+          ✦ Хешрейт ускоряет добычу монет и открывает улучшение склада
         </p>
         <div class="sheet-footer-coins" id="forge-coins-line">Монеты: 0</div>
       </div>
@@ -730,7 +786,6 @@
       return Math.min(30, 3 + Math.floor(level * 0.2));
     }
 
-    // Расчёт вместимости и стоимости склада
     function getStorageCapacity(storageLevel) {
       return Math.round(2500 * Math.pow(1.26, storageLevel - 1));
     }
@@ -766,7 +821,6 @@
       return isEn ? `${m}m` : `${m} мин`;
     }
 
-    // Учёт офлайн-прогресса при открытии
     (function applyOfflineProgress() {
       const now = Date.now();
       const elapsedSec = Math.max(0, Math.min(8 * 3600, (now - (state.lastTick || now)) / 1000));
@@ -795,12 +849,10 @@
       const remainingCoins = Math.max(0, cap - state.storedCoins);
       const secToFull = ratePerSec > 0 ? remainingCoins / ratePerSec : 0;
 
-      // Верхний HUD
       document.getElementById('hud-coins').textContent = formatNum(state.coins);
       document.getElementById('hud-hash').textContent = `${currentH} H`;
       document.getElementById('lang-toggle').textContent = isEn ? '🌐 EN' : '🌐 RU';
 
-      // Таблички поверх зданий на Базе
       document.getElementById('map-forge-title').textContent = isEn ? 'Forge' : 'Кузница';
       document.getElementById('map-forge-sub').textContent = isEn
         ? `lv. ${state.hammerLevel}`
@@ -811,7 +863,6 @@
       mapBar.style.width = `${storagePct}%`;
       mapBar.classList.toggle('full', storagePct >= 100);
 
-      // Вкладка Кузница
       document.getElementById('forge-title').textContent = isEn ? 'Forge' : 'Кузница';
       document.getElementById('forge-desc').textContent = isEn
         ? 'Upgrade the bear’s tool — higher hashrate and mining output'
@@ -872,7 +923,6 @@
         ? `Coins: ${formatNum(state.coins)}`
         : `Монеты: ${formatNum(state.coins)}`;
 
-      // Вкладка Склад
       document.getElementById('storage-title').textContent = isEn ? 'Storage' : 'Склад';
       document.getElementById('storage-desc').textContent = isEn
         ? 'Loot accumulates here. A full storage stops the bear from mining coins'
@@ -900,7 +950,6 @@
         ? `Collect ${formatNum(state.storedCoins)}`
         : `Собрать (${formatNum(state.storedCoins)})`;
 
-      // Логика ограничения склада по 8 часам добычи (как на 2-м скриншоте)
       const storageUpTitle = document.getElementById('storage-upgrade-title');
       const storageUpDesc = document.getElementById('storage-upgrade-desc');
       const storageUpBtn = document.getElementById('upgrade-storage-btn');
@@ -930,7 +979,6 @@
         : `Монеты: ${formatNum(state.coins)}`;
     }
 
-    // Добыча на склад каждую секунду до заполнения вместимости
     setInterval(() => {
       const cap = getStorageCapacity(state.storageLevel);
       if (state.storedCoins < cap) {
@@ -940,7 +988,6 @@
       render();
     }, 1000);
 
-    // Прокачка молота в Кузнице
     document.getElementById('forge-upgrade-btn').addEventListener('click', () => {
       if (state.hammerLevel >= MAX_HAMMER_LEVEL) return;
       const cost = getHammerUpgradeCost(state.hammerLevel);
@@ -953,7 +1000,6 @@
       if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
     });
 
-    // Сбор монет со Склада в кошелёк
     document.getElementById('collect-storage-btn').addEventListener('click', () => {
       const gained = Math.floor(state.storedCoins);
       if (gained < 1) return;
@@ -965,7 +1011,6 @@
       if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
     });
 
-    // Прокачка Склада
     document.getElementById('upgrade-storage-btn').addEventListener('click', () => {
       const cap = getStorageCapacity(state.storageLevel);
       const ratePerHour = getCoinsPerSecond(state.hammerLevel) * 3600;
@@ -981,14 +1026,12 @@
       if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
     });
 
-    // Переключение языка RU / EN
     document.getElementById('lang-toggle').addEventListener('click', () => {
       state.lang = state.lang === 'ru' ? 'en' : 'ru';
       saveState();
       render();
     });
 
-    // Управление модалками Кузницы и Склада
     const forgeModal = document.getElementById('forge-modal');
     const storageModal = document.getElementById('storage-modal');
 
@@ -1014,7 +1057,6 @@
       if (e.target === storageModal) storageModal.classList.remove('open');
     });
 
-    // Нижняя навигация
     const buttons = document.querySelectorAll('.nav-btn');
     const screens = document.querySelectorAll('.screen');
     const baseVideo = document.getElementById('base-video');
