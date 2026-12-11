@@ -951,7 +951,7 @@
       text-align: left;
     }
 
-    /* Нижняя панель без моргания: загорается зелёным при нажатии и на активной вкладке */
+    /* Нижняя панель с однотонными значками и зелёной подсветкой рамок */
     .bottom-nav {
       position: relative;
       display: grid;
@@ -964,29 +964,43 @@
     }
 
     .nav-btn {
-      padding: 12px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 10px 6px;
       border-radius: 12px;
       background: rgba(10, 16, 12, 0.34);
       border: 1.5px solid rgba(118, 255, 46, 0.45);
-      color: #dff5cd;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.2px;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+      color: #c8f0a8;
       box-shadow: 0 0 8px rgba(118, 255, 46, 0.18);
       cursor: pointer;
       transition: background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease;
+    }
+
+    .nav-icon {
+      width: 24px;
+      height: 24px;
+      display: block;
+      color: currentColor;
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.9));
+      transition: transform 0.14s ease, filter 0.14s ease;
     }
 
     .nav-btn:active,
     .nav-btn.active {
       background: rgba(34, 78, 18, 0.68);
       border-color: #a8ff5c;
-      color: #f4ffe8;
-      text-shadow: 0 0 10px rgba(145, 255, 64, 0.85), 0 1px 4px rgba(0, 0, 0, 0.95);
+      color: #e6ffbf;
       box-shadow:
         0 0 18px rgba(138, 255, 59, 0.78),
         inset 0 0 12px rgba(155, 255, 77, 0.35);
+    }
+
+    .nav-btn:active .nav-icon,
+    .nav-btn.active .nav-icon {
+      transform: scale(1.06);
+      filter: drop-shadow(0 0 8px rgba(145, 255, 64, 0.85)) drop-shadow(0 1px 3px rgba(0, 0, 0, 0.95));
     }
   </style>
 </head>
@@ -1181,9 +1195,29 @@
     </div>
 
     <nav class="bottom-nav" aria-label="Нижняя навигация">
-      <button type="button" class="nav-btn active" data-target="screen-base">База</button>
-      <button type="button" class="nav-btn" data-target="screen-tasks">Задания</button>
-      <button type="button" class="nav-btn" data-target="screen-blog">Блог</button>
+      <button type="button" class="nav-btn active" data-target="screen-base" aria-label="База" title="База">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2.4L18.2 9.4L15.4 17.6H8.6L5.8 9.4L12 2.4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="currentColor" fill-opacity="0.16"/>
+          <path d="M12 2.4L12 17.6M8.6 17.6L10.4 9.5L12 2.4M15.4 17.6L13.6 9.5L12 2.4" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M5.2 20.6H18.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <button type="button" class="nav-btn" data-target="screen-tasks" aria-label="Задания" title="Задания">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M6.5 3.5H17.5L20 6V20.5H4V6L6.5 3.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="currentColor" fill-opacity="0.12"/>
+          <path d="M12 7.8L14.8 11.2L12 14.6L9.2 11.2L12 7.8Z" stroke="currentColor" stroke-width="1.6" fill="currentColor" fill-opacity="0.25"/>
+          <path d="M8.5 17.4H15.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <button type="button" class="nav-btn" data-target="screen-blog" aria-label="Блог" title="Блог">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2.6L19.4 12L12 21.4L4.6 12L12 2.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="currentColor" fill-opacity="0.15"/>
+          <path d="M12 6.8L15.6 12L12 17.2L8.4 12L12 6.8Z" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="12" cy="12" r="1.6" fill="currentColor"/>
+        </svg>
+      </button>
     </nav>
   </div>
 
