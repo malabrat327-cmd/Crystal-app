@@ -1057,7 +1057,7 @@
         <div class="milestones-row" id="milestones-row"></div>
 
         <p class="sheet-footer-note" id="forge-footer-note">
-          ✦ Хешрейт ускоряет добычу монет и открывает улучшение склада
+          ✦ Уровень кузницы определяет скорость добычи монет и открывает улучшение склада
         </p>
         <div class="sheet-footer-coins" id="forge-coins-line">Монеты: 0</div>
       </div>
@@ -1120,18 +1120,11 @@
       tg.expand();
     }
 
-    const STORAGE_KEY = 'crystal_app_state_v4';
+    const STORAGE_KEY = 'crystal_app_state_v5';
     const MAX_HAMMER_LEVEL = 120;
     const MAX_STORAGE_HOURS = 10;
 
-    // Базовая скорость: 300 монет за 10 часов = 30 монет/час
-    const BASE_COINS_PER_HOUR = 30;
-    // Плавный прирост скорости за каждый уровень кузницы (монет/час)
-    const COINS_PER_HOUR_PER_LEVEL = 1.6;
-    // Небольшой дополнительный прирост скорости за каждую открытую веху инструмента (монет/час)
-    const MILESTONE_RATE_BONUS_PER_HOUR = 2.5;
-
-    // Начальная вместимость склада: 300 монет (ровно 10 часов на 1 уровне)
+    // Начальная вместимость склада: 300 монет
     const BASE_STORAGE_CAPACITY = 300;
     const STORAGE_CAPACITY_GROWTH = 1.22;
 
@@ -1222,16 +1215,34 @@
       return Number((1.5 + (level - 1) * 1.45 + milestoneBonus).toFixed(1));
     }
 
-    // Скорость добычи монет в час зависит от уровня кузницы (понемногу растёт с каждым уровнем)
+    // Сколько монет добывается за 10 часов в зависимости от уровня кузницы:
+    // ур. 1 = 300, ур. 2 = 320 ... до ур. 10 (+20 за уровень), ур. 11..120 (+50 за уровень)
+    function getCoinsPerTenHours(hammerLevel) {
+      const lvl = Math.max(1, Math.min(MAX_HAMMER_LEVEL, hammerLevel));
+      let totalFor10h = 300;
+
+      if (lvl <= 10) {
+        totalFor10h += (lvl - 1) * 20;
+      } else {
+        totalFor10h += 9 * 20; // уровни 2..10 дают +180 (итого 480 на 10 уровне)
+        totalFor10h += (lvl - 10) * 50; // уровни 11..120 дают по +50
+      }
+
+      return totalFor10h;
+    }
+
     function getCoinsPerHour(hammerLevel) {
-      const unlockedMilestones = MILESTONES.filter(m => hammerLevel >= m.level).length;
-      const levelBonus = (hammerLevel - 1) * COINS_PER_HOUR_PER_LEVEL;
-      const milestoneBonus = unlockedMilestones * MILESTONE_RATE_BONUS_PER_HOUR;
-      return Number((BASE_COINS_PER_HOUR + levelBonus + milestoneBonus).toFixed(2));
+      return getCoinsPerTenHours(hammerLevel) / 10;
     }
 
     function getCoinsPerSecond(hammerLevel) {
-      return getCoinsPerHour(hammerLevel) / 3600;
+      return getCoinsPerTenHours(hammerLevel) / (10 * 3600);
+    }
+
+    function formatRateLabel(ratePerHour, isEn) {
+      const rounded = Number(ratePerHour.toFixed(1));
+      const str = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1).replace('.', isEn ? '.' : ',');
+      return isEn ? `${str}/h` : `${str}/ч`;
     }
 
     function getHammerUpgradeCost(level) {
@@ -1351,6 +1362,8 @@
       const nextH = getHashrate(Math.min(MAX_HAMMER_LEVEL, state.hammerLevel + 1));
       const currentRateHour = getCoinsPerHour(state.hammerLevel);
       const nextRateHour = getCoinsPerHour(Math.min(MAX_HAMMER_LEVEL, state.hammerLevel + 1));
+      const current10h = getCoinsPerTenHours(state.hammerLevel);
+      const next10h = getCoinsPerTenHours(Math.min(MAX_HAMMER_LEVEL, state.hammerLevel + 1));
       const hammerCost = getHammerUpgradeCost(state.hammerLevel);
       const craftSec = getCraftDurationSeconds(state.hammerLevel);
       const craftLabel = formatCraftDuration(craftSec, isEn);
@@ -1362,6 +1375,7 @@
       const storageCost = getStorageUpgradeCost(state.storageLevel);
       const ratePerSec = getCoinsPerSecond(state.hammerLevel);
       const hoursCapacity = cap / currentRateHour;
+      const hoursStr = hoursCapacity.toFixed(1).replace('.', isEn ? '.' : ',');
       const storagePct = Math.min(100, Math.round((state.storedCoins / cap) * 100));
       const remainingCoins = Math.max(0, cap - state.storedCoins);
       const secToFull = ratePerSec > 0 ? remainingCoins / ratePerSec : 0;
@@ -1384,14 +1398,14 @@
 
       document.getElementById('forge-title').textContent = isEn ? 'Forge' : 'Кузница';
       document.getElementById('forge-desc').textContent = isEn
-        ? 'Upgrade the bear’s tool — higher hashrate and mining output'
-        : 'Улучшай инструмент медведя — больше хешрейт и добыча';
+        ? 'Forge level sets your 10h coin mining rate and hashrate'
+        : 'Уровень кузницы напрямую задаёт скорость добычи за 10 ч и хешрейт';
 
       document.getElementById('current-tool-emoji').textContent = currentTool.icon;
       document.getElementById('current-tool-name').textContent = isEn ? currentTool.en : currentTool.ru;
       document.getElementById('current-tool-meta').textContent = isEn
-        ? `Level ${state.hammerLevel} of ${MAX_HAMMER_LEVEL} · ${currentH} H · ${currentRateHour}/h`
-        : `Уровень ${state.hammerLevel} из ${MAX_HAMMER_LEVEL} · ${currentH} H · ${currentRateHour}/ч`;
+        ? `Lv. ${state.hammerLevel}/${MAX_HAMMER_LEVEL} · ${formatNum(current10h)}/10h (${formatRateLabel(currentRateHour, true)})`
+        : `Ур. ${state.hammerLevel}/${MAX_HAMMER_LEVEL} · ${formatNum(current10h)} за 10 ч (${formatRateLabel(currentRateHour, false)})`;
 
       const progressEl = document.getElementById('milestone-progress');
       const milestoneTextEl = document.getElementById('next-milestone-text');
@@ -1411,7 +1425,9 @@
       const forgeBtn = document.getElementById('forge-upgrade-btn');
       if (state.hammerLevel >= MAX_HAMMER_LEVEL) {
         document.getElementById('upgrade-title').textContent = isEn ? 'Max level reached' : 'Достигнут макс. уровень';
-        document.getElementById('upgrade-gain').textContent = `${currentH} H · ${currentRateHour}/ч`;
+        document.getElementById('upgrade-gain').textContent = isEn
+          ? `${formatNum(current10h)}/10h · ${currentH} H`
+          : `${formatNum(current10h)} за 10 ч · ${currentH} H`;
         forgeBtn.disabled = true;
         forgeBtn.textContent = isEn ? 'MAX' : 'МАКС.';
       } else if (isForging) {
@@ -1420,8 +1436,8 @@
           ? `Forging lv. ${state.hammerLevel + 1}...`
           : `Куётся ур. ${state.hammerLevel + 1}...`;
         document.getElementById('upgrade-gain').textContent = isEn
-          ? `${currentH} → ${nextH} H · ${currentRateHour} → ${nextRateHour}/h · left ${leftStr}`
-          : `${currentH} → ${nextH} H · ${currentRateHour} → ${nextRateHour}/ч · осталось ${leftStr}`;
+          ? `${formatNum(current10h)} → ${formatNum(next10h)}/10h · left ${leftStr}`
+          : `${formatNum(current10h)} → ${formatNum(next10h)} за 10 ч · осталось ${leftStr}`;
         forgeBtn.disabled = true;
         forgeBtn.textContent = isEn ? `Forging (${leftStr})` : `Ковка (${leftStr})`;
       } else {
@@ -1429,8 +1445,8 @@
           ? `Upgrade to lv. ${state.hammerLevel + 1}`
           : `Улучшить до ур. ${state.hammerLevel + 1}`;
         document.getElementById('upgrade-gain').textContent = isEn
-          ? `${currentH} → ${nextH} H · ${currentRateHour} → ${nextRateHour}/h · forge ${craftLabel}`
-          : `${currentH} → ${nextH} H · ${currentRateHour} → ${nextRateHour}/ч · ковка ${craftLabel}`;
+          ? `${formatNum(current10h)} → ${formatNum(next10h)}/10h (${formatRateLabel(nextRateHour, true)}) · forge ${craftLabel}`
+          : `${formatNum(current10h)} → ${formatNum(next10h)} за 10 ч (${formatRateLabel(nextRateHour, false)}) · ковка ${craftLabel}`;
         forgeBtn.disabled = state.coins < hammerCost;
         forgeBtn.textContent = isEn ? `Forge for ${formatNum(hammerCost)}` : `Ковать за ${formatNum(hammerCost)}`;
       }
@@ -1446,8 +1462,8 @@
       }).join('');
 
       document.getElementById('forge-footer-note').textContent = isEn
-        ? '✦ Forge upgrades slowly boost hourly coin mining and unlock larger storage'
-        : '✦ Уровни кузницы плавно ускоряют добычу монет в час и открывают улучшение склада';
+        ? '✦ Lv. 1–10: +20/10h per lv · Lv. 11–120: +50/10h per lv'
+        : '✦ Ур. 1–10: +20 за 10 ч за ур. · Ур. 11–120: +50 за 10 ч за ур.';
       document.getElementById('forge-coins-line').textContent = isEn
         ? `Coins: ${formatNum(state.coins)}`
         : `Монеты: ${formatNum(state.coins)}`;
@@ -1459,8 +1475,8 @@
 
       document.getElementById('storage-loot-label').textContent = isEn ? 'Storage loot' : 'Добыча на складе';
       document.getElementById('storage-level-badge').textContent = isEn
-        ? `lv. ${state.storageLevel} · ${currentRateHour}/h`
-        : `ур. ${state.storageLevel} · ${currentRateHour}/ч`;
+        ? `lv. ${state.storageLevel} · ${formatRateLabel(currentRateHour, true)}`
+        : `ур. ${state.storageLevel} · ${formatRateLabel(currentRateHour, false)}`;
       document.getElementById('storage-fill-bar').style.width = `${storagePct}%`;
       document.getElementById('storage-amount-text').textContent = `${formatNum(state.storedCoins)} / ${formatNum(cap)}`;
 
@@ -1486,16 +1502,16 @@
       if (hoursCapacity >= MAX_STORAGE_HOURS) {
         storageUpTitle.textContent = isEn ? 'Storage is large enough' : 'Склад достаточно большой';
         storageUpDesc.textContent = isEn
-          ? `Holds ${hoursCapacity.toFixed(1)}h of loot — storage cannot exceed ${MAX_STORAGE_HOURS}h. Upgrade unlocks when forge rate grows.`
-          : `Вмещает ${hoursCapacity.toFixed(1).replace('.', ',')} ч добычи — склад не может быть больше ${MAX_STORAGE_HOURS} ч. Улучшение откроется, когда вырастет скорость в кузнице.`;
+          ? `Holds ${hoursStr}h of loot — storage cannot exceed ${MAX_STORAGE_HOURS}h. Upgrade unlocks when forge level grows.`
+          : `Вмещает ${hoursStr} ч добычи — склад не может быть больше ${MAX_STORAGE_HOURS} ч. Улучшение откроется, когда вырастет уровень кузницы.`;
         storageUpBtn.style.display = 'none';
       } else {
         storageUpTitle.textContent = isEn
           ? `Upgrade to lv. ${state.storageLevel + 1}`
           : `Улучшить до ур. ${state.storageLevel + 1}`;
         storageUpDesc.textContent = isEn
-          ? `Capacity: ${formatNum(cap)} → ${formatNum(nextCap)} coins (${hoursCapacity.toFixed(1)}h)`
-          : `Вместимость: ${formatNum(cap)} → ${formatNum(nextCap)} монет (сейчас ${hoursCapacity.toFixed(1).replace('.', ',')} ч)`;
+          ? `Capacity: ${formatNum(cap)} → ${formatNum(nextCap)} coins (${hoursStr}h)`
+          : `Вместимость: ${formatNum(cap)} → ${formatNum(nextCap)} монет (сейчас ${hoursStr} ч)`;
         storageUpBtn.style.display = 'block';
         storageUpBtn.disabled = state.coins < storageCost;
         storageUpBtn.textContent = isEn
