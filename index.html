@@ -609,7 +609,7 @@
 
         <div class="card-box">
           <div class="upgrade-title" id="upgrade-title">Улучшить до ур. 2</div>
-          <div class="upgrade-gain" id="upgrade-gain">1.5 → 3.0 H · ковка 3 сек</div>
+          <div class="upgrade-gain" id="upgrade-gain">1.5 → 3.0 H · ковка 5 мин</div>
           <button type="button" class="gold-btn" id="forge-upgrade-btn">Ковать за 100</button>
         </div>
 
@@ -679,7 +679,7 @@
       tg.expand();
     }
 
-    const STORAGE_KEY = 'crystal_app_state_v2';
+    const STORAGE_KEY = 'crystal_app_state_v3';
     const MAX_HAMMER_LEVEL = 120;
     const MAX_STORAGE_HOURS = 8;
 
@@ -697,6 +697,7 @@
       hammerLevel: 1,
       storageLevel: 1,
       storedCoins: 180,
+      forgeEndTime: null, // timestamp (ms) окончания текущей ковки
       lang: 'ru',
       lastTick: Date.now()
     };
@@ -733,8 +734,45 @@
       return Math.round(100 * Math.pow(1.13, level - 1));
     }
 
-    function getCraftSeconds(level) {
-      return Math.min(30, 3 + Math.floor(level * 0.2));
+    // Длительность ковки текущего уровня (до следующего уровня) в секундах:
+    // 1 ур -> 5 мин, 2 ур -> 10 мин, 3 ур -> 15 мин, 4 ур -> 30 мин,
+    // 5 ур -> 1 ч, 6 ур -> 1.5 ч, 7 ур -> 2 ч, далее +15 мин за уровень до 120.
+    function getCraftDurationSeconds(level) {
+      const fixedMinutes = {
+        1: 5,
+        2: 10,
+        3: 15,
+        4: 30,
+        5: 60,
+        6: 90,
+        7: 120
+      };
+      if (fixedMinutes[level] !== undefined) {
+        return fixedMinutes[level] * 60;
+      }
+      const minutes = 120 + (level - 7) * 15;
+      return minutes * 60;
+    }
+
+    function formatCraftDuration(totalSeconds, isEn) {
+      const sec = Math.max(0, Math.ceil(totalSeconds));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+
+      if (h > 0) {
+        if (m > 0) {
+          return isEn ? `${h}h ${m}m` : `${h} ч ${m} мин`;
+        }
+        return isEn ? `${h}h` : `${h} ч`;
+      }
+      if (m > 0) {
+        if (s > 0 && sec < 300) {
+          return isEn ? `${m}m ${s}s` : `${m} мин ${s} сек`;
+        }
+        return isEn ? `${m} мин` : `${m} мин`;
+      }
+      return isEn ? `${s}s` : `${s} сек`;
     }
 
     function getStorageCapacity(storageLevel) {
@@ -772,21 +810,48 @@
       return isEn ? `${m}m` : `${m} мин`;
     }
 
-    (function applyOfflineProgress() {
+    // Завершение ковки, если таймер истёк (в т.ч. в офлайне), и учёт накопления на складе
+    function processTimersAndProgress() {
       const now = Date.now();
+      let completedForge = false;
+
+      if (state.forgeEndTime && now >= state.forgeEndTime) {
+        while (state.forgeEndTime && now >= state.forgeEndTime && state.hammerLevel < MAX_HAMMER_LEVEL) {
+          state.hammerLevel += 1;
+          completedForge = true;
+          state.forgeEndTime = null;
+        }
+        if (state.hammerLevel >= MAX_HAMMER_LEVEL) {
+          state.forgeEndTime = null;
+        }
+      }
+
       const elapsedSec = Math.max(0, Math.min(8 * 3600, (now - (state.lastTick || now)) / 1000));
       const cap = getStorageCapacity(state.storageLevel);
-      const earned = elapsedSec * getCoinsPerSecond(state.hammerLevel);
-      state.storedCoins = Math.min(cap, (state.storedCoins || 0) + earned);
+      if (state.storedCoins < cap) {
+        state.storedCoins = Math.min(cap, (state.storedCoins || 0) + elapsedSec * getCoinsPerSecond(state.hammerLevel));
+      }
+
       saveState();
-    })();
+
+      if (completedForge && tg && tg.HapticFeedback) {
+        tg.HapticFeedback.notificationOccurred('success');
+      }
+    }
+
+    processTimersAndProgress();
 
     function render() {
       const isEn = state.lang === 'en';
+      const now = Date.now();
+      const isForging = Boolean(state.forgeEndTime && state.forgeEndTime > now);
+      const remainingForgeSec = isForging ? (state.forgeEndTime - now) / 1000 : 0;
+
       const currentH = getHashrate(state.hammerLevel);
       const nextH = getHashrate(Math.min(MAX_HAMMER_LEVEL, state.hammerLevel + 1));
       const hammerCost = getHammerUpgradeCost(state.hammerLevel);
-      const craftSec = getCraftSeconds(state.hammerLevel);
+      const craftSec = getCraftDurationSeconds(state.hammerLevel);
+      const craftLabel = formatCraftDuration(craftSec, isEn);
       const currentTool = getCurrentMilestone(state.hammerLevel);
       const nextTool = getNextMilestone(state.hammerLevel);
 
@@ -805,9 +870,9 @@
       document.getElementById('lang-toggle').textContent = isEn ? '🌐 EN' : '🌐 RU';
 
       document.getElementById('map-forge-title').textContent = isEn ? 'Forge' : 'Кузница';
-      document.getElementById('map-forge-sub').textContent = isEn
-        ? `lv. ${state.hammerLevel}`
-        : `ур. ${state.hammerLevel}`;
+      document.getElementById('map-forge-sub').textContent = isForging
+        ? formatCraftDuration(remainingForgeSec, isEn)
+        : (isEn ? `lv. ${state.hammerLevel}` : `ур. ${state.hammerLevel}`);
 
       document.getElementById('map-storage-title').textContent = isEn ? 'Storage' : 'Склад';
       const mapBar = document.getElementById('map-storage-bar');
@@ -846,13 +911,23 @@
         document.getElementById('upgrade-gain').textContent = `${currentH} H`;
         forgeBtn.disabled = true;
         forgeBtn.textContent = isEn ? 'MAX' : 'МАКС.';
+      } else if (isForging) {
+        const leftStr = formatCraftDuration(remainingForgeSec, isEn);
+        document.getElementById('upgrade-title').textContent = isEn
+          ? `Forging lv. ${state.hammerLevel + 1}...`
+          : `Куётся ур. ${state.hammerLevel + 1}...`;
+        document.getElementById('upgrade-gain').textContent = isEn
+          ? `${currentH} → ${nextH} H · left ${leftStr}`
+          : `${currentH} → ${nextH} H · осталось ${leftStr}`;
+        forgeBtn.disabled = true;
+        forgeBtn.textContent = isEn ? `Forging (${leftStr})` : `Ковка (${leftStr})`;
       } else {
         document.getElementById('upgrade-title').textContent = isEn
           ? `Upgrade to lv. ${state.hammerLevel + 1}`
           : `Улучшить до ур. ${state.hammerLevel + 1}`;
         document.getElementById('upgrade-gain').textContent = isEn
-          ? `${currentH} → ${nextH} H · forge ${craftSec}s`
-          : `${currentH} → ${nextH} H · ковка ${craftSec} сек`;
+          ? `${currentH} → ${nextH} H · forge ${craftLabel}`
+          : `${currentH} → ${nextH} H · ковка ${craftLabel}`;
         forgeBtn.disabled = state.coins < hammerCost;
         forgeBtn.textContent = isEn ? `Forge for ${formatNum(hammerCost)}` : `Ковать за ${formatNum(hammerCost)}`;
       }
@@ -931,24 +1006,23 @@
     }
 
     setInterval(() => {
-      const cap = getStorageCapacity(state.storageLevel);
-      if (state.storedCoins < cap) {
-        state.storedCoins = Math.min(cap, state.storedCoins + getCoinsPerSecond(state.hammerLevel));
-        saveState();
-      }
+      processTimersAndProgress();
       render();
     }, 1000);
 
     document.getElementById('forge-upgrade-btn').addEventListener('click', () => {
       if (state.hammerLevel >= MAX_HAMMER_LEVEL) return;
+      if (state.forgeEndTime && state.forgeEndTime > Date.now()) return;
+
       const cost = getHammerUpgradeCost(state.hammerLevel);
       if (state.coins < cost) return;
 
+      const durationSec = getCraftDurationSeconds(state.hammerLevel);
       state.coins -= cost;
-      state.hammerLevel += 1;
+      state.forgeEndTime = Date.now() + durationSec * 1000;
       saveState();
       render();
-      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
     });
 
     document.getElementById('collect-storage-btn').addEventListener('click', () => {
