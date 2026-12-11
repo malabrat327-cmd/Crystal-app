@@ -287,7 +287,7 @@
       }
     }
 
-    /* Верхняя панель: пульсирующая рамка с бегущим импульсом по краю */
+    /* Верхняя панель: пульс движется по кругу строго по линии рамки */
     .top-hud {
       position: absolute;
       top: 9px;
@@ -316,111 +316,84 @@
       flex-shrink: 0;
     }
 
-    .pulse-frame {
+    .ring-pulse {
       position: relative;
-      overflow: hidden;
-      backdrop-filter: blur(8px);
-      isolation: isolate;
-    }
-
-    /* Бегущий световой пульс вдоль контура рамки */
-    .pulse-frame::before {
-      content: "";
-      position: absolute;
-      bottom: -1px;
-      left: -45%;
-      width: 45%;
-      height: 3px;
       border-radius: 999px;
-      pointer-events: none;
-      z-index: 3;
-      animation: borderSweep 2.5s linear infinite;
+      padding: 1.5px;
+      overflow: hidden;
+      isolation: isolate;
+      backdrop-filter: blur(8px);
     }
 
-    /* Мягкое дыхание свечения рамки */
-    .pulse-frame::after {
+    /* Вращающийся световой пульс, который обходит весь контур рамки по кругу */
+    .ring-pulse::before {
       content: "";
       position: absolute;
-      inset: 0;
+      left: 50%;
+      top: 50%;
+      width: 240%;
+      aspect-ratio: 1 / 1;
+      transform: translate(-50%, -50%) rotate(0deg);
+      animation: ringOrbit 2.6s linear infinite;
+      z-index: 0;
+    }
+
+    /* Внутренняя подложка, оставляющая открытой только линию рамки */
+    .ring-pulse::after {
+      content: "";
+      position: absolute;
+      inset: 1.5px;
       border-radius: inherit;
-      pointer-events: none;
-      z-index: 2;
-      animation: framePulseGlow 2.5s ease-in-out infinite;
+      z-index: 1;
     }
 
-    .pulse-green {
-      background: linear-gradient(180deg, rgba(16, 26, 15, 0.9) 0%, rgba(8, 13, 8, 0.95) 100%);
-      border: 1.5px solid rgba(118, 255, 46, 0.78);
-      box-shadow:
-        0 0 12px rgba(92, 255, 46, 0.42),
-        inset 0 0 10px rgba(92, 255, 46, 0.16);
+    .ring-green {
+      box-shadow: 0 0 13px rgba(92, 255, 46, 0.38);
     }
 
-    .pulse-green::before {
-      background: linear-gradient(
-        90deg,
-        transparent 0%,
-        rgba(138, 255, 59, 0.45) 35%,
-        #e8ffbd 70%,
-        rgba(138, 255, 59, 0.45) 90%,
-        transparent 100%
+    .ring-green::before {
+      background: conic-gradient(
+        from 0deg,
+        rgba(72, 185, 36, 0.25) 0deg,
+        rgba(72, 185, 36, 0.25) 225deg,
+        rgba(124, 255, 48, 0.75) 265deg,
+        #f2ffd4 305deg,
+        #8aff3b 338deg,
+        rgba(72, 185, 36, 0.25) 360deg
       );
-      box-shadow: 0 0 10px rgba(138, 255, 59, 0.95);
     }
 
-    .pulse-green::after {
-      box-shadow: inset 0 0 10px rgba(124, 255, 48, 0.14);
+    .ring-green::after {
+      background: linear-gradient(180deg, rgba(16, 26, 15, 0.92) 0%, rgba(8, 13, 8, 0.96) 100%);
     }
 
-    .pulse-amber {
-      background: linear-gradient(180deg, rgba(28, 17, 12, 0.9) 0%, rgba(13, 9, 8, 0.95) 100%);
-      border: 1.5px solid rgba(255, 94, 72, 0.78);
-      box-shadow:
-        0 0 12px rgba(255, 76, 56, 0.42),
-        inset 0 0 10px rgba(255, 110, 60, 0.16);
+    .ring-amber {
+      box-shadow: 0 0 13px rgba(255, 86, 60, 0.38);
     }
 
-    .pulse-amber::before {
-      background: linear-gradient(
-        90deg,
-        transparent 0%,
-        rgba(255, 110, 72, 0.45) 35%,
-        #ffd4a8 70%,
-        rgba(255, 110, 72, 0.45) 90%,
-        transparent 100%
+    .ring-amber::before {
+      background: conic-gradient(
+        from 0deg,
+        rgba(195, 52, 38, 0.28) 0deg,
+        rgba(195, 52, 38, 0.28) 225deg,
+        rgba(255, 104, 68, 0.78) 265deg,
+        #ffe0b8 305deg,
+        #ff6844 338deg,
+        rgba(195, 52, 38, 0.28) 360deg
       );
-      box-shadow: 0 0 10px rgba(255, 108, 68, 0.95);
-      animation-delay: 0.7s;
+      animation-delay: -0.7s;
     }
 
-    .pulse-amber::after {
-      box-shadow: inset 0 0 10px rgba(255, 108, 68, 0.15);
-      animation-delay: 0.7s;
+    .ring-amber::after {
+      background: linear-gradient(180deg, rgba(28, 17, 12, 0.92) 0%, rgba(13, 9, 8, 0.96) 100%);
     }
 
-    @keyframes borderSweep {
+    @keyframes ringOrbit {
       0% {
-        left: -48%;
-        opacity: 0.35;
-      }
-      15% {
-        opacity: 1;
-      }
-      85% {
-        opacity: 1;
+        transform: translate(-50%, -50%) rotate(0deg);
       }
       100% {
-        left: 112%;
-        opacity: 0.35;
-      }
-    }
-
-    @keyframes framePulseGlow {
-      0%, 100% {
-        opacity: 0.55;
-      }
-      50% {
-        opacity: 1;
+        transform: translate(-50%, -50%) rotate(360deg);
       }
     }
 
@@ -429,24 +402,32 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px 4px 5px;
-      border-radius: 14px;
-      font-size: 11.5px;
-      font-weight: 800;
-      color: #f3ffe8;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
-      max-width: 148px;
+      max-width: 152px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
+    .player-badge-inner {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px 3px 4px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #f3ffe8;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+      min-width: 0;
+    }
+
     .player-avatar-wrap {
       position: relative;
-      z-index: 4;
       width: 22px;
       height: 22px;
-      border-radius: 8px;
+      border-radius: 999px;
       overflow: hidden;
       border: 1px solid rgba(168, 255, 92, 0.8);
       background: linear-gradient(135deg, #2d5e24 0%, #122110 100%);
@@ -468,8 +449,6 @@
     }
 
     #hud-username {
-      position: relative;
-      z-index: 4;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -477,23 +456,27 @@
 
     .lang-pill {
       pointer-events: auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 6px;
-      border-radius: 14px;
-      color: #e8e2dc;
-      font-size: 10.5px;
-      font-weight: 900;
-      letter-spacing: 0.4px;
+      border: none;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
     }
 
-    .lang-pill span {
+    .lang-pill-inner {
       position: relative;
-      z-index: 4;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 5px;
+      border-radius: 999px;
+      color: #e8e2dc;
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+    }
+
+    .lang-pill span {
       padding: 2px 5px;
       border-radius: 999px;
       line-height: 1.1;
@@ -507,22 +490,22 @@
 
     .hud-pill {
       pointer-events: auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 5px 9px;
-      border-radius: 14px;
-      font-size: 11.5px;
-      font-weight: 800;
-      color: #fff5e6;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
       white-space: nowrap;
       flex-shrink: 0;
     }
 
-    .hud-pill > span {
+    .hud-pill-inner {
       position: relative;
-      z-index: 4;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #fff5e6;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
     }
 
     .coin-dot {
@@ -938,31 +921,39 @@
 <body>
   <div class="app">
     <header class="top-hud">
-      <div class="player-badge pulse-frame pulse-green" id="player-badge" title="Игрок">
-        <span class="player-avatar-wrap" id="player-avatar-wrap">
-          <img id="player-avatar-img" class="player-avatar-img" alt="Аватар" style="display:none;" />
-          <span id="player-avatar-fallback">M</span>
-        </span>
-        <span id="hud-username">@Miner</span>
+      <div class="player-badge ring-pulse ring-green" id="player-badge" title="Игрок">
+        <div class="player-badge-inner">
+          <span class="player-avatar-wrap" id="player-avatar-wrap">
+            <img id="player-avatar-img" class="player-avatar-img" alt="Аватар" style="display:none;" />
+            <span id="player-avatar-fallback">M</span>
+          </span>
+          <span id="hud-username">@Miner</span>
+        </div>
       </div>
 
       <div class="top-right-group">
-        <button type="button" class="lang-pill pulse-frame pulse-amber" id="lang-toggle" aria-label="Переключить язык">
-          <span id="lang-ru" class="is-active">RU</span>
-          <span id="lang-en">EN</span>
+        <button type="button" class="lang-pill ring-pulse ring-amber" id="lang-toggle" aria-label="Переключить язык">
+          <div class="lang-pill-inner">
+            <span id="lang-ru" class="is-active">RU</span>
+            <span id="lang-en">EN</span>
+          </div>
         </button>
 
         <div class="top-right-stack">
-          <div class="hud-pill pulse-frame pulse-amber" id="hash-pill">
-            <span>⚒</span>
-            <span id="hud-hash">1.5 H</span>
-            <span class="hud-q">?</span>
+          <div class="hud-pill ring-pulse ring-amber" id="hash-pill">
+            <div class="hud-pill-inner">
+              <span>⚒</span>
+              <span id="hud-hash">1.5 H</span>
+              <span class="hud-q">?</span>
+            </div>
           </div>
 
-          <div class="hud-pill pulse-frame pulse-amber" id="coins-pill">
-            <span class="coin-dot"></span>
-            <span id="hud-coins">0</span>
-            <span class="hud-q">?</span>
+          <div class="hud-pill ring-pulse ring-amber" id="coins-pill">
+            <div class="hud-pill-inner">
+              <span class="coin-dot"></span>
+              <span id="hud-coins">0</span>
+              <span class="hud-q">?</span>
+            </div>
           </div>
         </div>
       </div>
