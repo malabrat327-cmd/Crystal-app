@@ -82,7 +82,7 @@
       gap: 6px;
       padding: 6px 10px;
       border-radius: 999px;
-      background: rgba(16, 13, 10, 0.86);
+      background: rgba(16, 13, 10, 0.88);
       border: 1px solid rgba(255, 204, 92, 0.35);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
       font-size: 13px;
@@ -116,7 +116,7 @@
       pointer-events: auto;
       padding: 6px 10px;
       border-radius: 999px;
-      background: rgba(16, 13, 10, 0.86);
+      background: rgba(16, 13, 10, 0.88);
       border: 1px solid rgba(150, 255, 59, 0.35);
       color: #e6ffcf;
       font-size: 12px;
@@ -124,85 +124,104 @@
       cursor: pointer;
     }
 
-    /* Кнопка открытия Кузницы на главном экране */
-    .forge-trigger {
+    /* Интерактивные зоны зданий на экране Базы */
+    .building-hotspot {
       position: absolute;
-      left: 14px;
-      right: 14px;
-      bottom: 14px;
-      z-index: 15;
+      z-index: 14;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      padding: 12px 14px;
-      border-radius: 16px;
-      border: 2px solid rgba(255, 179, 64, 0.55);
-      background: linear-gradient(180deg, rgba(43, 28, 17, 0.94) 0%, rgba(22, 14, 9, 0.96) 100%);
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 215, 140, 0.25);
-      color: #fff2d6;
+      justify-content: flex-end;
+      background: transparent;
+      border: none;
       cursor: pointer;
+      padding: 4px;
       transition: transform 0.12s ease;
     }
 
-    .forge-trigger:active {
-      transform: scale(0.98);
+    .building-hotspot:active {
+      transform: scale(0.96);
     }
 
-    .forge-trigger-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-align: left;
+    /* Кузница — левый домик посередине */
+    .hotspot-forge {
+      left: 5%;
+      top: 52%;
+      width: 44%;
+      height: 22%;
     }
 
-    .forge-icon-box {
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
-      background: radial-gradient(circle at 30% 30%, #ff9d3b, #b84209);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      box-shadow: 0 0 12px rgba(255, 130, 30, 0.45);
+    /* Склад — нижний центральный домик */
+    .hotspot-storage {
+      left: 22%;
+      bottom: 4%;
+      width: 56%;
+      height: 21%;
     }
 
-    .forge-title {
-      font-size: 15px;
+    .building-plate {
+      width: 100%;
+      max-width: 156px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: rgba(18, 14, 10, 0.9);
+      border: 1px solid rgba(255, 198, 92, 0.42);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.72);
+      text-align: center;
+      backdrop-filter: blur(4px);
+    }
+
+    .building-plate-title {
+      font-size: 13px;
       font-weight: 800;
+      color: #fff4dc;
+      line-height: 1.2;
     }
 
-    .forge-sub {
-      font-size: 12px;
-      color: #d6c2a5;
+    .building-plate-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #e0c389;
       margin-top: 2px;
     }
 
-    .forge-badge {
-      padding: 6px 10px;
-      border-radius: 10px;
-      background: linear-gradient(180deg, #ffcf54, #d98212);
-      color: #1c1104;
-      font-size: 12px;
-      font-weight: 900;
+    .mini-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.15);
+      overflow: hidden;
+      margin-top: 5px;
     }
 
-    /* Всплывающее окно Кузницы в стиле 2-го скриншота */
-    .forge-modal-backdrop {
+    .mini-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ffcf48, #ff8c1a);
+      transition: width 0.25s ease;
+    }
+
+    .mini-bar-fill.full {
+      background: linear-gradient(90deg, #ff5959, #ff9924);
+    }
+
+    /* Общие стили выезжающих вкладок (Кузница и Склад) */
+    .modal-backdrop {
       display: none;
       position: absolute;
       inset: 0;
-      background: rgba(5, 4, 3, 0.72);
+      background: rgba(5, 4, 3, 0.74);
       z-index: 30;
       align-items: flex-end;
       justify-content: center;
     }
 
-    .forge-modal-backdrop.open {
+    .modal-backdrop.open {
       display: flex;
     }
 
-    .forge-sheet {
+    .bottom-sheet {
       width: 100%;
       max-height: 86%;
       overflow-y: auto;
@@ -213,7 +232,7 @@
       box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.85);
     }
 
-    .forge-header {
+    .sheet-header {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
@@ -221,13 +240,13 @@
       margin-bottom: 14px;
     }
 
-    .forge-header-main {
+    .sheet-header-main {
       display: flex;
       gap: 12px;
       align-items: center;
     }
 
-    .forge-building-thumb {
+    .building-thumb {
       width: 56px;
       height: 56px;
       border-radius: 14px;
@@ -240,20 +259,20 @@
       flex-shrink: 0;
     }
 
-    .forge-h2 {
+    .sheet-h2 {
       font-size: 18px;
       font-weight: 800;
       color: #fff6e5;
     }
 
-    .forge-desc {
+    .sheet-desc {
       font-size: 12px;
       color: #cbbba6;
       margin-top: 3px;
       line-height: 1.35;
     }
 
-    .forge-close {
+    .sheet-close {
       width: 32px;
       height: 32px;
       border-radius: 999px;
@@ -265,7 +284,7 @@
       flex-shrink: 0;
     }
 
-    .tool-card {
+    .card-box {
       background: rgba(38, 29, 21, 0.78);
       border: 1px solid rgba(255, 200, 120, 0.16);
       border-radius: 14px;
@@ -303,12 +322,19 @@
       margin-top: 2px;
     }
 
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     .progress-track {
-      height: 7px;
+      height: 8px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.12);
       overflow: hidden;
-      margin: 10px 0 6px;
+      margin: 10px 0 7px;
     }
 
     .progress-fill {
@@ -319,17 +345,9 @@
       transition: width 0.2s ease;
     }
 
-    .next-milestone {
-      font-size: 11px;
-      color: #b7a68f;
-    }
-
-    .upgrade-box {
-      background: rgba(38, 29, 21, 0.78);
-      border: 1px solid rgba(255, 200, 120, 0.16);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 12px;
+    .sub-row-text {
+      font-size: 12px;
+      color: #c8b69d;
     }
 
     .upgrade-title {
@@ -341,11 +359,12 @@
     .upgrade-gain {
       font-size: 12px;
       color: #d6c3a7;
-      margin-top: 3px;
+      margin-top: 4px;
       margin-bottom: 10px;
+      line-height: 1.4;
     }
 
-    .forge-btn {
+    .gold-btn {
       width: 100%;
       padding: 13px;
       border: none;
@@ -356,9 +375,10 @@
       font-weight: 900;
       cursor: pointer;
       box-shadow: 0 4px 14px rgba(229, 147, 25, 0.35);
+      margin-top: 8px;
     }
 
-    .forge-btn:disabled {
+    .gold-btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
       box-shadow: none;
@@ -393,19 +413,19 @@
       margin-bottom: 2px;
     }
 
-    .forge-footer-note {
+    .sheet-footer-note {
       font-size: 12px;
       color: #cbbba6;
       text-align: center;
       line-height: 1.4;
     }
 
-    .forge-footer-coins {
+    .sheet-footer-coins {
       margin-top: 8px;
       font-size: 13px;
       font-weight: 800;
       color: #ffd86b;
-      text-align: center;
+      text-align: left;
     }
 
     /* Нижняя панель с зелёной жижей */
@@ -522,15 +542,22 @@
           playsinline
         ></video>
 
-        <button type="button" class="forge-trigger" id="open-forge-btn">
-          <div class="forge-trigger-left">
-            <div class="forge-icon-box">🔨</div>
-            <div>
-              <div class="forge-title" id="trigger-title">Кузница</div>
-              <div class="forge-sub" id="trigger-sub">Ур. 1 • Улучшай молот для роста хешрейта</div>
+        <!-- Зона нажатия на домик Кузница -->
+        <button type="button" class="building-hotspot hotspot-forge" id="open-forge-btn" aria-label="Кузница">
+          <div class="building-plate">
+            <div class="building-plate-title" id="map-forge-title">Кузница</div>
+            <div class="building-plate-sub" id="map-forge-sub">ур. 1</div>
+          </div>
+        </button>
+
+        <!-- Зона нажатия на домик Склад -->
+        <button type="button" class="building-hotspot hotspot-storage" id="open-storage-btn" aria-label="Склад">
+          <div class="building-plate">
+            <div class="building-plate-title" id="map-storage-title">Склад</div>
+            <div class="mini-bar">
+              <div class="mini-bar-fill" id="map-storage-bar"></div>
             </div>
           </div>
-          <div class="forge-badge" id="trigger-badge">Ур. 1</div>
         </button>
       </section>
 
@@ -545,21 +572,21 @@
       </section>
     </main>
 
-    <!-- Модальная вкладка Кузницы -->
-    <div class="forge-modal-backdrop" id="forge-modal" role="dialog" aria-modal="true" aria-labelledby="forge-title">
-      <div class="forge-sheet">
-        <div class="forge-header">
-          <div class="forge-header-main">
-            <div class="forge-building-thumb">🏠</div>
+    <!-- Вкладка Кузницы -->
+    <div class="modal-backdrop" id="forge-modal" role="dialog" aria-modal="true" aria-labelledby="forge-title">
+      <div class="bottom-sheet">
+        <div class="sheet-header">
+          <div class="sheet-header-main">
+            <div class="building-thumb">⚒️</div>
             <div>
-              <h2 class="forge-h2" id="forge-title">Кузница</h2>
-              <p class="forge-desc" id="forge-desc">Улучшай инструмент медведя — больше хешрейт и добыча</p>
+              <h2 class="sheet-h2" id="forge-title">Кузница</h2>
+              <p class="sheet-desc" id="forge-desc">Улучшай инструмент медведя — больше хешрейт и добыча</p>
             </div>
           </div>
-          <button type="button" class="forge-close" id="close-forge-btn" aria-label="Закрыть">✕</button>
+          <button type="button" class="sheet-close" id="close-forge-btn" aria-label="Закрыть">✕</button>
         </div>
 
-        <div class="tool-card">
+        <div class="card-box">
           <div class="tool-top">
             <div class="tool-emoji" id="current-tool-emoji">🔨</div>
             <div>
@@ -570,21 +597,64 @@
           <div class="progress-track">
             <div class="progress-fill" id="milestone-progress"></div>
           </div>
-          <div class="next-milestone" id="next-milestone-text">До «Железный молот» — ур. 20</div>
+          <div class="sub-row-text" id="next-milestone-text">До «Железный молот» — ур. 20</div>
         </div>
 
-        <div class="upgrade-box">
+        <div class="card-box">
           <div class="upgrade-title" id="upgrade-title">Улучшить до ур. 2</div>
-          <div class="upgrade-gain" id="upgrade-gain">1.5 → 3.0 H · ковка 5 сек</div>
-          <button type="button" class="forge-btn" id="forge-upgrade-btn">Ковать за 100</button>
+          <div class="upgrade-gain" id="upgrade-gain">1.5 → 3.0 H · ковка 3 сек</div>
+          <button type="button" class="gold-btn" id="forge-upgrade-btn">Ковать за 100</button>
         </div>
 
         <div class="milestones-row" id="milestones-row"></div>
 
-        <p class="forge-footer-note" id="forge-footer-note">
+        <p class="sheet-footer-note" id="forge-footer-note">
           ✦ Хешрейт ускоряет добычу монет и пригодится для будущих наград игры
         </p>
-        <div class="forge-footer-coins" id="forge-coins-line">Монеты: 0</div>
+        <div class="sheet-footer-coins" id="forge-coins-line">Монеты: 0</div>
+      </div>
+    </div>
+
+    <!-- Вкладка Склада -->
+    <div class="modal-backdrop" id="storage-modal" role="dialog" aria-modal="true" aria-labelledby="storage-title">
+      <div class="bottom-sheet">
+        <div class="sheet-header">
+          <div class="sheet-header-main">
+            <div class="building-thumb">🏚️</div>
+            <div>
+              <h2 class="sheet-h2" id="storage-title">Склад</h2>
+              <p class="sheet-desc" id="storage-desc">
+                Сюда копится добыча. Полный склад останавливает медведя и выключает добычу монет
+              </p>
+            </div>
+          </div>
+          <button type="button" class="sheet-close" id="close-storage-btn" aria-label="Закрыть">✕</button>
+        </div>
+
+        <div class="card-box">
+          <div class="row-between">
+            <div class="tool-name" id="storage-loot-label">Добыча на складе</div>
+            <div class="tool-meta" id="storage-level-badge">ур. 1</div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="storage-fill-bar"></div>
+          </div>
+          <div class="row-between sub-row-text">
+            <span id="storage-amount-text">0 / 2 500</span>
+            <span id="storage-timer-text">Заполнится через 2 ч 0 мин</span>
+          </div>
+          <button type="button" class="gold-btn" id="collect-storage-btn">Собрать</button>
+        </div>
+
+        <div class="card-box">
+          <div class="upgrade-title" id="storage-upgrade-title">Улучшить до ур. 2</div>
+          <div class="upgrade-gain" id="storage-upgrade-desc">
+            Вместимость: 2 500 → 3 200 монет
+          </div>
+          <button type="button" class="gold-btn" id="upgrade-storage-btn">Улучшить за 140</button>
+        </div>
+
+        <div class="sheet-footer-coins" id="storage-coins-line">Монеты: 0</div>
       </div>
     </div>
 
@@ -602,8 +672,9 @@
       tg.expand();
     }
 
-    const STORAGE_KEY = 'crystal_app_forge_v1';
-    const MAX_LEVEL = 120;
+    const STORAGE_KEY = 'crystal_app_state_v2';
+    const MAX_HAMMER_LEVEL = 120;
+    const MAX_STORAGE_HOURS = 8;
 
     const MILESTONES = [
       { level: 1, icon: '🔨', ru: 'Деревянный молот', en: 'Wooden Hammer' },
@@ -615,8 +686,10 @@
     ];
 
     const defaultState = {
-      coins: 250,
-      level: 1,
+      coins: 300,
+      hammerLevel: 1,
+      storageLevel: 1,
+      storedCoins: 180,
       lang: 'ru',
       lastTick: Date.now()
     };
@@ -641,17 +714,29 @@
     }
 
     function getHashrate(level) {
-      // Базовый хешрейт растёт с каждым уровнем и получает бонус на ступенях инструментов
       const milestoneBonus = MILESTONES.filter(m => level >= m.level).length * 1.2;
       return Number((1.5 + (level - 1) * 1.45 + milestoneBonus).toFixed(1));
     }
 
-    function getUpgradeCost(level) {
+    function getCoinsPerSecond(hammerLevel) {
+      return getHashrate(hammerLevel) * 0.4;
+    }
+
+    function getHammerUpgradeCost(level) {
       return Math.round(100 * Math.pow(1.13, level - 1));
     }
 
     function getCraftSeconds(level) {
       return Math.min(30, 3 + Math.floor(level * 0.2));
+    }
+
+    // Расчёт вместимости и стоимости склада
+    function getStorageCapacity(storageLevel) {
+      return Math.round(2500 * Math.pow(1.26, storageLevel - 1));
+    }
+
+    function getStorageUpgradeCost(storageLevel) {
+      return Math.round(140 * Math.pow(1.24, storageLevel - 1));
     }
 
     function getCurrentMilestone(level) {
@@ -670,25 +755,63 @@
       return Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
     }
 
+    function formatDuration(seconds, isEn) {
+      if (seconds <= 0) return isEn ? 'Full' : 'Заполнен';
+      const totalMin = Math.ceil(seconds / 60);
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      if (h > 0) {
+        return isEn ? `${h}h ${m}m` : `${h} ч ${m} мин`;
+      }
+      return isEn ? `${m}m` : `${m} мин`;
+    }
+
+    // Учёт офлайн-прогресса при открытии
+    (function applyOfflineProgress() {
+      const now = Date.now();
+      const elapsedSec = Math.max(0, Math.min(8 * 3600, (now - (state.lastTick || now)) / 1000));
+      const cap = getStorageCapacity(state.storageLevel);
+      const earned = elapsedSec * getCoinsPerSecond(state.hammerLevel);
+      state.storedCoins = Math.min(cap, (state.storedCoins || 0) + earned);
+      saveState();
+    })();
+
     function render() {
       const isEn = state.lang === 'en';
-      const currentH = getHashrate(state.level);
-      const nextH = getHashrate(Math.min(MAX_LEVEL, state.level + 1));
-      const cost = getUpgradeCost(state.level);
-      const craftSec = getCraftSeconds(state.level);
-      const currentTool = getCurrentMilestone(state.level);
-      const nextTool = getNextMilestone(state.level);
+      const currentH = getHashrate(state.hammerLevel);
+      const nextH = getHashrate(Math.min(MAX_HAMMER_LEVEL, state.hammerLevel + 1));
+      const hammerCost = getHammerUpgradeCost(state.hammerLevel);
+      const craftSec = getCraftSeconds(state.hammerLevel);
+      const currentTool = getCurrentMilestone(state.hammerLevel);
+      const nextTool = getNextMilestone(state.hammerLevel);
 
+      const cap = getStorageCapacity(state.storageLevel);
+      const nextCap = getStorageCapacity(state.storageLevel + 1);
+      const storageCost = getStorageUpgradeCost(state.storageLevel);
+      const ratePerSec = getCoinsPerSecond(state.hammerLevel);
+      const ratePerHour = ratePerSec * 3600;
+      const hoursCapacity = cap / ratePerHour;
+      const storagePct = Math.min(100, Math.round((state.storedCoins / cap) * 100));
+      const remainingCoins = Math.max(0, cap - state.storedCoins);
+      const secToFull = ratePerSec > 0 ? remainingCoins / ratePerSec : 0;
+
+      // Верхний HUD
       document.getElementById('hud-coins').textContent = formatNum(state.coins);
       document.getElementById('hud-hash').textContent = `${currentH} H`;
       document.getElementById('lang-toggle').textContent = isEn ? '🌐 EN' : '🌐 RU';
 
-      document.getElementById('trigger-title').textContent = isEn ? 'Forge' : 'Кузница';
-      document.getElementById('trigger-sub').textContent = isEn
-        ? `Lv. ${state.level} • Upgrade hammer for more hashrate`
-        : `Ур. ${state.level} • Улучшай молот для роста хешрейта`;
-      document.getElementById('trigger-badge').textContent = isEn ? `LV. ${state.level}` : `УР. ${state.level}`;
+      // Таблички поверх зданий на Базе
+      document.getElementById('map-forge-title').textContent = isEn ? 'Forge' : 'Кузница';
+      document.getElementById('map-forge-sub').textContent = isEn
+        ? `lv. ${state.hammerLevel}`
+        : `ур. ${state.hammerLevel}`;
 
+      document.getElementById('map-storage-title').textContent = isEn ? 'Storage' : 'Склад';
+      const mapBar = document.getElementById('map-storage-bar');
+      mapBar.style.width = `${storagePct}%`;
+      mapBar.classList.toggle('full', storagePct >= 100);
+
+      // Вкладка Кузница
       document.getElementById('forge-title').textContent = isEn ? 'Forge' : 'Кузница';
       document.getElementById('forge-desc').textContent = isEn
         ? 'Upgrade the bear’s tool — higher hashrate and mining output'
@@ -697,14 +820,14 @@
       document.getElementById('current-tool-emoji').textContent = currentTool.icon;
       document.getElementById('current-tool-name').textContent = isEn ? currentTool.en : currentTool.ru;
       document.getElementById('current-tool-meta').textContent = isEn
-        ? `Level ${state.level} of ${MAX_LEVEL} · ${currentH} H`
-        : `Уровень ${state.level} из ${MAX_LEVEL} · ${currentH} H`;
+        ? `Level ${state.hammerLevel} of ${MAX_HAMMER_LEVEL} · ${currentH} H`
+        : `Уровень ${state.hammerLevel} из ${MAX_HAMMER_LEVEL} · ${currentH} H`;
 
       const progressEl = document.getElementById('milestone-progress');
       const milestoneTextEl = document.getElementById('next-milestone-text');
       if (nextTool) {
         const span = nextTool.level - currentTool.level;
-        const done = state.level - currentTool.level;
+        const done = state.hammerLevel - currentTool.level;
         progressEl.style.width = `${Math.max(8, Math.min(100, Math.round((done / span) * 100)))}%`;
         const nextName = isEn ? nextTool.en : nextTool.ru;
         milestoneTextEl.textContent = isEn
@@ -715,26 +838,25 @@
         milestoneTextEl.textContent = isEn ? 'Max tool reached' : 'Открыт максимальный инструмент';
       }
 
-      const btn = document.getElementById('forge-upgrade-btn');
-      if (state.level >= MAX_LEVEL) {
+      const forgeBtn = document.getElementById('forge-upgrade-btn');
+      if (state.hammerLevel >= MAX_HAMMER_LEVEL) {
         document.getElementById('upgrade-title').textContent = isEn ? 'Max level reached' : 'Достигнут макс. уровень';
         document.getElementById('upgrade-gain').textContent = `${currentH} H`;
-        btn.disabled = true;
-        btn.textContent = isEn ? 'MAX' : 'МАКС.';
+        forgeBtn.disabled = true;
+        forgeBtn.textContent = isEn ? 'MAX' : 'МАКС.';
       } else {
         document.getElementById('upgrade-title').textContent = isEn
-          ? `Upgrade to lv. ${state.level + 1}`
-          : `Улучшить до ур. ${state.level + 1}`;
+          ? `Upgrade to lv. ${state.hammerLevel + 1}`
+          : `Улучшить до ур. ${state.hammerLevel + 1}`;
         document.getElementById('upgrade-gain').textContent = isEn
           ? `${currentH} → ${nextH} H · forge ${craftSec}s`
           : `${currentH} → ${nextH} H · ковка ${craftSec} сек`;
-        btn.disabled = state.coins < cost;
-        btn.textContent = isEn ? `Forge for ${formatNum(cost)}` : `Ковать за ${formatNum(cost)}`;
+        forgeBtn.disabled = state.coins < hammerCost;
+        forgeBtn.textContent = isEn ? `Forge for ${formatNum(hammerCost)}` : `Ковать за ${formatNum(hammerCost)}`;
       }
 
-      const row = document.getElementById('milestones-row');
-      row.innerHTML = MILESTONES.map((m) => {
-        const unlocked = state.level >= m.level;
+      document.getElementById('milestones-row').innerHTML = MILESTONES.map((m) => {
+        const unlocked = state.hammerLevel >= m.level;
         return `
           <div class="milestone-slot ${unlocked ? 'unlocked' : ''}">
             <span>${m.icon}</span>
@@ -744,54 +866,152 @@
       }).join('');
 
       document.getElementById('forge-footer-note').textContent = isEn
-        ? '✦ Hashrate boosts coin mining and will matter for future game rewards'
-        : '✦ Хешрейт ускоряет добычу монет и пригодится для будущих наград игры';
+        ? '✦ Hashrate boosts coin mining and unlocks larger storage upgrades'
+        : '✦ Хешрейт ускоряет добычу монет и открывает улучшение склада';
       document.getElementById('forge-coins-line').textContent = isEn
+        ? `Coins: ${formatNum(state.coins)}`
+        : `Монеты: ${formatNum(state.coins)}`;
+
+      // Вкладка Склад
+      document.getElementById('storage-title').textContent = isEn ? 'Storage' : 'Склад';
+      document.getElementById('storage-desc').textContent = isEn
+        ? 'Loot accumulates here. A full storage stops the bear from mining coins'
+        : 'Сюда копится добыча. Полный склад останавливает медведя и выключает добычу монет';
+
+      document.getElementById('storage-loot-label').textContent = isEn ? 'Storage loot' : 'Добыча на складе';
+      document.getElementById('storage-level-badge').textContent = isEn
+        ? `lv. ${state.storageLevel}`
+        : `ур. ${state.storageLevel}`;
+      document.getElementById('storage-fill-bar').style.width = `${storagePct}%`;
+      document.getElementById('storage-amount-text').textContent = `${formatNum(state.storedCoins)} / ${formatNum(cap)}`;
+
+      if (remainingCoins <= 0.5) {
+        document.getElementById('storage-timer-text').textContent = isEn ? 'Storage is full!' : 'Склад заполнен!';
+      } else {
+        const dur = formatDuration(secToFull, isEn);
+        document.getElementById('storage-timer-text').textContent = isEn
+          ? `Full in ${dur}`
+          : `Заполнится через ${dur}`;
+      }
+
+      const collectBtn = document.getElementById('collect-storage-btn');
+      collectBtn.disabled = state.storedCoins < 1;
+      collectBtn.textContent = isEn
+        ? `Collect ${formatNum(state.storedCoins)}`
+        : `Собрать (${formatNum(state.storedCoins)})`;
+
+      // Логика ограничения склада по 8 часам добычи (как на 2-м скриншоте)
+      const storageUpTitle = document.getElementById('storage-upgrade-title');
+      const storageUpDesc = document.getElementById('storage-upgrade-desc');
+      const storageUpBtn = document.getElementById('upgrade-storage-btn');
+
+      if (hoursCapacity >= MAX_STORAGE_HOURS) {
+        storageUpTitle.textContent = isEn ? 'Storage is large enough' : 'Склад достаточно большой';
+        storageUpDesc.textContent = isEn
+          ? `Holds ${hoursCapacity.toFixed(1)}h of loot — storage cannot exceed ${MAX_STORAGE_HOURS}h. Upgrade unlocks when hashrate grows.`
+          : `Вмещает ${hoursCapacity.toFixed(1).replace('.', ',')} ч добычи — склад не может быть больше ${MAX_STORAGE_HOURS} ч. Улучшение откроется, когда вырастет хешрейт.`;
+        storageUpBtn.style.display = 'none';
+      } else {
+        storageUpTitle.textContent = isEn
+          ? `Upgrade to lv. ${state.storageLevel + 1}`
+          : `Улучшить до ур. ${state.storageLevel + 1}`;
+        storageUpDesc.textContent = isEn
+          ? `Capacity: ${formatNum(cap)} → ${formatNum(nextCap)} coins (${hoursCapacity.toFixed(1)}h)`
+          : `Вместимость: ${formatNum(cap)} → ${formatNum(nextCap)} монет (сейчас ${hoursCapacity.toFixed(1).replace('.', ',')} ч)`;
+        storageUpBtn.style.display = 'block';
+        storageUpBtn.disabled = state.coins < storageCost;
+        storageUpBtn.textContent = isEn
+          ? `Upgrade for ${formatNum(storageCost)}`
+          : `Улучшить за ${formatNum(storageCost)}`;
+      }
+
+      document.getElementById('storage-coins-line').textContent = isEn
         ? `Coins: ${formatNum(state.coins)}`
         : `Монеты: ${formatNum(state.coins)}`;
     }
 
-    // Начисление монет по хешрейту каждую секунду
+    // Добыча на склад каждую секунду до заполнения вместимости
     setInterval(() => {
-      const ratePerSec = getHashrate(state.level) * 0.4;
-      state.coins += ratePerSec;
-      saveState();
+      const cap = getStorageCapacity(state.storageLevel);
+      if (state.storedCoins < cap) {
+        state.storedCoins = Math.min(cap, state.storedCoins + getCoinsPerSecond(state.hammerLevel));
+        saveState();
+      }
       render();
     }, 1000);
 
+    // Прокачка молота в Кузнице
     document.getElementById('forge-upgrade-btn').addEventListener('click', () => {
-      if (state.level >= MAX_LEVEL) return;
-      const cost = getUpgradeCost(state.level);
+      if (state.hammerLevel >= MAX_HAMMER_LEVEL) return;
+      const cost = getHammerUpgradeCost(state.hammerLevel);
       if (state.coins < cost) return;
 
       state.coins -= cost;
-      state.level += 1;
+      state.hammerLevel += 1;
       saveState();
       render();
-
-      if (tg && tg.HapticFeedback) {
-        tg.HapticFeedback.notificationOccurred('success');
-      }
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
     });
 
+    // Сбор монет со Склада в кошелёк
+    document.getElementById('collect-storage-btn').addEventListener('click', () => {
+      const gained = Math.floor(state.storedCoins);
+      if (gained < 1) return;
+
+      state.coins += gained;
+      state.storedCoins -= gained;
+      saveState();
+      render();
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    });
+
+    // Прокачка Склада
+    document.getElementById('upgrade-storage-btn').addEventListener('click', () => {
+      const cap = getStorageCapacity(state.storageLevel);
+      const ratePerHour = getCoinsPerSecond(state.hammerLevel) * 3600;
+      if (cap / ratePerHour >= MAX_STORAGE_HOURS) return;
+
+      const cost = getStorageUpgradeCost(state.storageLevel);
+      if (state.coins < cost) return;
+
+      state.coins -= cost;
+      state.storageLevel += 1;
+      saveState();
+      render();
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    });
+
+    // Переключение языка RU / EN
     document.getElementById('lang-toggle').addEventListener('click', () => {
       state.lang = state.lang === 'ru' ? 'en' : 'ru';
       saveState();
       render();
     });
 
+    // Управление модалками Кузницы и Склада
     const forgeModal = document.getElementById('forge-modal');
+    const storageModal = document.getElementById('storage-modal');
+
     document.getElementById('open-forge-btn').addEventListener('click', () => {
       forgeModal.classList.add('open');
       if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
     });
-
     document.getElementById('close-forge-btn').addEventListener('click', () => {
       forgeModal.classList.remove('open');
     });
-
     forgeModal.addEventListener('click', (e) => {
       if (e.target === forgeModal) forgeModal.classList.remove('open');
+    });
+
+    document.getElementById('open-storage-btn').addEventListener('click', () => {
+      storageModal.classList.add('open');
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+    });
+    document.getElementById('close-storage-btn').addEventListener('click', () => {
+      storageModal.classList.remove('open');
+    });
+    storageModal.addEventListener('click', (e) => {
+      if (e.target === storageModal) storageModal.classList.remove('open');
     });
 
     // Нижняя навигация
@@ -803,15 +1023,12 @@
       screens.forEach((screen) => {
         screen.classList.toggle('active', screen.id === targetId);
       });
-
       buttons.forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.target === targetId);
       });
-
       if (targetId === 'screen-base' && baseVideo) {
         baseVideo.play().catch(() => {});
       }
-
       if (tg && tg.HapticFeedback) {
         tg.HapticFeedback.selectionChanged();
       }
@@ -824,9 +1041,7 @@
     });
 
     document.addEventListener('DOMContentLoaded', () => {
-      if (baseVideo) {
-        baseVideo.play().catch(() => {});
-      }
+      if (baseVideo) baseVideo.play().catch(() => {});
       render();
     });
   </script>
