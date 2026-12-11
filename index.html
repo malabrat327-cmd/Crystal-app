@@ -61,23 +61,107 @@
       background: #090d0a;
     }
 
-    /* Надпись CRYPTO SECRET ровно по центру горизонтального бруса шахты */
+    /* Надпись CRYPTO SECRET чуть выше и чуть крупнее на горизонтальном брусе шахты */
     .timber-secret-label {
       position: absolute;
-      top: 12.1%;
+      top: 11.4%;
       left: 51.8%;
       transform: translateX(-50%);
       z-index: 12;
       pointer-events: none;
-      font-size: 7.8px;
+      font-size: 8.8px;
       font-weight: 900;
-      letter-spacing: 0.9px;
+      letter-spacing: 1px;
       text-transform: uppercase;
       white-space: nowrap;
-      color: rgba(30, 15, 6, 0.92);
+      color: rgba(30, 15, 6, 0.94);
       text-shadow:
-        0 1px 0 rgba(235, 180, 110, 0.32),
-        0 -1px 1px rgba(8, 4, 2, 0.9);
+        0 1px 0 rgba(235, 180, 110, 0.35),
+        0 -1px 1px rgba(8, 4, 2, 0.92);
+    }
+
+    /* Переливающаяся зелёная жижа в тон зелёным элементам сцены */
+    .green-ooze {
+      position: absolute;
+      pointer-events: none;
+      z-index: 11;
+      background: radial-gradient(
+        ellipse at 42% 38%,
+        rgba(195, 255, 110, 0.72) 0%,
+        rgba(92, 235, 64, 0.46) 45%,
+        rgba(34, 155, 42, 0.16) 72%,
+        transparent 85%
+      );
+      filter: blur(4px);
+      mix-blend-mode: screen;
+      animation: oozeFlow 4.2s ease-in-out infinite;
+    }
+
+    .ooze-mine-top {
+      left: 38%;
+      top: 14.5%;
+      width: 56px;
+      height: 18px;
+      border-radius: 45% 55% 60% 40% / 55% 45% 65% 35%;
+      animation-delay: 0.2s;
+    }
+
+    .ooze-rock-left {
+      left: 14%;
+      top: 25%;
+      width: 48px;
+      height: 22px;
+      border-radius: 60% 40% 45% 55% / 40% 60% 50% 50%;
+      animation-delay: 1.1s;
+    }
+
+    .ooze-ledge-right {
+      right: 14%;
+      top: 43%;
+      width: 58px;
+      height: 20px;
+      border-radius: 40% 60% 55% 45% / 50% 40% 60% 50%;
+      animation-delay: 1.9s;
+    }
+
+    .ooze-forge-chimney {
+      left: 25%;
+      top: 50%;
+      width: 44px;
+      height: 22px;
+      border-radius: 50% 50% 40% 60% / 60% 40% 55% 45%;
+      animation-delay: 0.7s;
+    }
+
+    .ooze-path-mid {
+      right: 22%;
+      top: 67%;
+      width: 52px;
+      height: 20px;
+      border-radius: 55% 45% 40% 60% / 45% 55% 40% 60%;
+      animation-delay: 2.4s;
+    }
+
+    .ooze-fence-left {
+      left: 12%;
+      bottom: 12%;
+      width: 54px;
+      height: 18px;
+      border-radius: 45% 55% 65% 35% / 40% 55% 45% 60%;
+      animation-delay: 1.5s;
+    }
+
+    @keyframes oozeFlow {
+      0%, 100% {
+        opacity: 0.22;
+        transform: translate(0, 0) scale(0.95) skewX(-3deg);
+        border-radius: 48% 52% 56% 44% / 52% 46% 54% 48%;
+      }
+      50% {
+        opacity: 0.72;
+        transform: translate(2px, 2px) scale(1.12) skewX(3deg);
+        border-radius: 58% 42% 44% 56% / 42% 58% 46% 54%;
+      }
     }
 
     /* Мягкое переливание кристаллов по бокам сцены в свой цвет */
@@ -679,6 +763,14 @@
         ></video>
 
         <div class="timber-secret-label">CRYPTO SECRET</div>
+
+        <!-- Переливающаяся зелёная жижа -->
+        <span class="green-ooze ooze-mine-top"></span>
+        <span class="green-ooze ooze-rock-left"></span>
+        <span class="green-ooze ooze-ledge-right"></span>
+        <span class="green-ooze ooze-forge-chimney"></span>
+        <span class="green-ooze ooze-path-mid"></span>
+        <span class="green-ooze ooze-fence-left"></span>
 
         <!-- Переливание кристаллов по бокам в их цвет -->
         <span class="crystal-shimmer cyan shimmer-top-left-cyan"></span>
