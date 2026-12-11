@@ -61,11 +61,11 @@
       background: #090d0a;
     }
 
-    /* Надпись CRYPTO SECRET чуть крупнее на горизонтальном брусе шахты */
+    /* Надпись CRYPTO SECRET на горизонтальном брусе шахты */
     .timber-secret-label {
       position: absolute;
       top: 11.4%;
-      left: 51.8%;
+      left: 53.6%;
       transform: translateX(-50%);
       z-index: 12;
       pointer-events: none;
@@ -413,7 +413,7 @@
       flex-shrink: 0;
     }
 
-    /* Компактные интерактивные рамки поверх домиков */
+    /* Интерактивные рамки зданий */
     .building-hotspot {
       position: absolute;
       z-index: 14;
@@ -431,14 +431,21 @@
       transform: scale(0.95);
     }
 
+    /* Кузница — ниже под домиком на порог */
     .hotspot-forge {
-      left: 11%;
-      top: 56%;
+      left: 13%;
+      top: 64.5%;
     }
 
+    /* Склад — правее и выровнен по центру */
     .hotspot-storage {
-      left: 33%;
+      left: 50%;
+      transform: translateX(-50%);
       bottom: 5.5%;
+    }
+
+    .hotspot-storage:active {
+      transform: translateX(-50%) scale(0.95);
     }
 
     /* Рамка зданий с бегущим радаром по контуру */
