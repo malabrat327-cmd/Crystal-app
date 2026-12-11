@@ -61,22 +61,22 @@
       background: #090d0a;
     }
 
-    /* Надпись CRYPTO SECRET поверх горизонтального деревянного бруса шахты */
+    /* Надпись CRYPTO SECRET ровно на горизонтальном деревянном брусе шахты */
     .timber-secret-label {
       position: absolute;
-      top: 17%;
+      top: 13.8%;
       left: 50%;
       transform: translateX(-50%);
       z-index: 12;
       pointer-events: none;
-      font-size: 9.5px;
+      font-size: 8.5px;
       font-weight: 900;
-      letter-spacing: 1.4px;
+      letter-spacing: 1.2px;
       text-transform: uppercase;
       white-space: nowrap;
-      color: rgba(32, 16, 7, 0.9);
+      color: rgba(34, 17, 7, 0.92);
       text-shadow:
-        0 1px 0 rgba(240, 185, 115, 0.32),
+        0 1px 0 rgba(235, 180, 110, 0.35),
         0 -1px 1px rgba(8, 4, 2, 0.92);
     }
 
@@ -171,59 +171,31 @@
       bottom: 5.5%;
     }
 
-    /* Прозрачная рамка с бегущим по кругу зелёным неоновым пульсаром */
+    /* Прозрачная рамка с неоновым пульсаром по всему контуру (без радара) */
     .pulsar-frame {
       position: relative;
       border-radius: 12px;
       background: rgba(10, 16, 12, 0.34);
+      border: 1.5px solid rgba(138, 255, 59, 0.75);
       backdrop-filter: blur(2px);
       overflow: hidden;
       z-index: 1;
-      box-shadow: 0 0 12px rgba(72, 255, 72, 0.22);
-      animation: pulsarGlow 2.2s ease-in-out infinite;
+      animation: neonBorderPulse 1.9s ease-in-out infinite;
     }
 
-    .pulsar-frame::before {
-      content: "";
-      position: absolute;
-      inset: -160%;
-      background: conic-gradient(
-        from 0deg,
-        transparent 0deg,
-        transparent 275deg,
-        rgba(110, 255, 64, 0.25) 300deg,
-        #8aff3b 335deg,
-        #e8ffbd 352deg,
-        #76ff2e 360deg
-      );
-      animation: orbitPulse 2.6s linear infinite;
-      z-index: -2;
-    }
-
-    .pulsar-frame::after {
-      content: "";
-      position: absolute;
-      inset: 1.5px;
-      border-radius: 10.5px;
-      background: rgba(10, 16, 12, 0.42);
-      z-index: -1;
-    }
-
-    @keyframes orbitPulse {
-      0% {
-        transform: rotate(0deg);
-      }
-      100% {
-        transform: rotate(360deg);
-      }
-    }
-
-    @keyframes pulsarGlow {
+    @keyframes neonBorderPulse {
       0%, 100% {
-        box-shadow: 0 0 8px rgba(118, 255, 46, 0.25), inset 0 0 6px rgba(118, 255, 46, 0.12);
+        border-color: rgba(118, 255, 46, 0.48);
+        box-shadow:
+          0 0 6px rgba(118, 255, 46, 0.25),
+          inset 0 0 5px rgba(118, 255, 46, 0.12);
       }
       50% {
-        box-shadow: 0 0 18px rgba(138, 255, 59, 0.65), inset 0 0 10px rgba(138, 255, 59, 0.25);
+        border-color: rgba(196, 255, 112, 0.98);
+        box-shadow:
+          0 0 16px rgba(138, 255, 59, 0.78),
+          0 0 26px rgba(92, 235, 32, 0.35),
+          inset 0 0 10px rgba(138, 255, 59, 0.28);
       }
     }
 
@@ -498,21 +470,20 @@
       text-align: left;
     }
 
-    /* Нижняя панель без зелёной полосы, кнопки в стиле рамок Склад / Кузница */
+    /* Нижняя панель приподнята чуть выше, кнопки с неоновым пульсаром по рамке без радара */
     .bottom-nav {
       position: relative;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-      background: rgba(9, 13, 10, 0.92);
-      border-top: 1px solid rgba(118, 255, 46, 0.22);
+      padding: 12px 10px calc(18px + env(safe-area-inset-bottom));
+      background: rgba(9, 13, 10, 0.94);
+      border-top: 1px solid rgba(118, 255, 46, 0.24);
       z-index: 20;
     }
 
     .nav-btn {
-      padding: 10px 6px;
-      border: none;
+      padding: 12px 6px;
       color: #e4f7d4;
       font-size: 13px;
       font-weight: 800;
@@ -521,18 +492,27 @@
       cursor: pointer;
     }
 
-    .nav-btn.pulsar-frame::after {
-      background: rgba(10, 16, 12, 0.45);
-    }
-
     .nav-btn.active {
+      background: rgba(20, 38, 15, 0.56);
       color: #f4ffe8;
-      text-shadow: 0 0 8px rgba(138, 255, 59, 0.7), 0 1px 4px rgba(0, 0, 0, 0.95);
-      box-shadow: 0 0 18px rgba(138, 255, 59, 0.58), inset 0 0 10px rgba(138, 255, 59, 0.22);
+      text-shadow: 0 0 8px rgba(138, 255, 59, 0.75), 0 1px 4px rgba(0, 0, 0, 0.95);
+      animation: neonActivePulse 1.5s ease-in-out infinite;
     }
 
-    .nav-btn.active::after {
-      background: rgba(18, 34, 14, 0.52);
+    @keyframes neonActivePulse {
+      0%, 100% {
+        border-color: rgba(138, 255, 59, 0.75);
+        box-shadow:
+          0 0 12px rgba(138, 255, 59, 0.5),
+          inset 0 0 8px rgba(138, 255, 59, 0.2);
+      }
+      50% {
+        border-color: rgba(215, 255, 145, 1);
+        box-shadow:
+          0 0 22px rgba(138, 255, 59, 0.9),
+          0 0 32px rgba(92, 235, 32, 0.45),
+          inset 0 0 14px rgba(138, 255, 59, 0.35);
+      }
     }
   </style>
 </head>
