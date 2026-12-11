@@ -61,23 +61,23 @@
       background: #090d0a;
     }
 
-    /* Надпись CRYPTO SECRET ровно на горизонтальном деревянном брусе шахты */
+    /* Надпись CRYPTO SECRET ровно по центру горизонтального бруса шахты */
     .timber-secret-label {
       position: absolute;
-      top: 13.8%;
+      top: 12.6%;
       left: 50%;
       transform: translateX(-50%);
       z-index: 12;
       pointer-events: none;
-      font-size: 8.5px;
+      font-size: 8px;
       font-weight: 900;
-      letter-spacing: 1.2px;
+      letter-spacing: 1px;
       text-transform: uppercase;
       white-space: nowrap;
-      color: rgba(34, 17, 7, 0.92);
+      color: rgba(30, 15, 6, 0.92);
       text-shadow:
-        0 1px 0 rgba(235, 180, 110, 0.35),
-        0 -1px 1px rgba(8, 4, 2, 0.92);
+        0 1px 0 rgba(235, 180, 110, 0.32),
+        0 -1px 1px rgba(8, 4, 2, 0.9);
     }
 
     /* Верхние таблички: Монеты, RU/EN, Хешрейт */
@@ -171,39 +171,54 @@
       bottom: 5.5%;
     }
 
-    /* Прозрачная рамка с неоновым пульсаром по всему контуру (без радара) */
-    .pulsar-frame {
-      position: relative;
-      border-radius: 12px;
-      background: rgba(10, 16, 12, 0.34);
-      border: 1.5px solid rgba(138, 255, 59, 0.75);
-      backdrop-filter: blur(2px);
-      overflow: hidden;
-      z-index: 1;
-      animation: neonBorderPulse 1.9s ease-in-out infinite;
-    }
-
-    @keyframes neonBorderPulse {
-      0%, 100% {
-        border-color: rgba(118, 255, 46, 0.48);
-        box-shadow:
-          0 0 6px rgba(118, 255, 46, 0.25),
-          inset 0 0 5px rgba(118, 255, 46, 0.12);
-      }
-      50% {
-        border-color: rgba(196, 255, 112, 0.98);
-        box-shadow:
-          0 0 16px rgba(138, 255, 59, 0.78),
-          0 0 26px rgba(92, 235, 32, 0.35),
-          inset 0 0 10px rgba(138, 255, 59, 0.28);
-      }
-    }
-
+    /* Рамка зданий с бегущим радаром по контуру */
     .building-plate {
+      position: relative;
       min-width: 92px;
       max-width: 122px;
       padding: 5px 10px;
+      border-radius: 12px;
+      background: rgba(10, 16, 12, 0.34);
+      backdrop-filter: blur(2px);
       text-align: center;
+      overflow: hidden;
+      z-index: 1;
+      box-shadow: 0 0 12px rgba(72, 255, 72, 0.25);
+    }
+
+    .building-plate::before {
+      content: "";
+      position: absolute;
+      inset: -160%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        transparent 275deg,
+        rgba(110, 255, 64, 0.25) 300deg,
+        #8aff3b 335deg,
+        #e8ffbd 352deg,
+        #76ff2e 360deg
+      );
+      animation: orbitRadar 2.6s linear infinite;
+      z-index: -2;
+    }
+
+    .building-plate::after {
+      content: "";
+      position: absolute;
+      inset: 1.5px;
+      border-radius: 10.5px;
+      background: rgba(10, 16, 12, 0.42);
+      z-index: -1;
+    }
+
+    @keyframes orbitRadar {
+      0% {
+        transform: rotate(0deg);
+      }
+      100% {
+        transform: rotate(360deg);
+      }
     }
 
     .building-plate-title {
@@ -470,7 +485,7 @@
       text-align: left;
     }
 
-    /* Нижняя панель приподнята чуть выше, кнопки с неоновым пульсаром по рамке без радара */
+    /* Нижняя панель без моргания: загорается зелёным при нажатии и на активной вкладке */
     .bottom-nav {
       position: relative;
       display: grid;
@@ -484,35 +499,28 @@
 
     .nav-btn {
       padding: 12px 6px;
-      color: #e4f7d4;
+      border-radius: 12px;
+      background: rgba(10, 16, 12, 0.34);
+      border: 1.5px solid rgba(118, 255, 46, 0.45);
+      color: #dff5cd;
       font-size: 13px;
       font-weight: 800;
       letter-spacing: 0.2px;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+      box-shadow: 0 0 8px rgba(118, 255, 46, 0.18);
       cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease;
     }
 
+    .nav-btn:active,
     .nav-btn.active {
-      background: rgba(20, 38, 15, 0.56);
+      background: rgba(34, 78, 18, 0.68);
+      border-color: #a8ff5c;
       color: #f4ffe8;
-      text-shadow: 0 0 8px rgba(138, 255, 59, 0.75), 0 1px 4px rgba(0, 0, 0, 0.95);
-      animation: neonActivePulse 1.5s ease-in-out infinite;
-    }
-
-    @keyframes neonActivePulse {
-      0%, 100% {
-        border-color: rgba(138, 255, 59, 0.75);
-        box-shadow:
-          0 0 12px rgba(138, 255, 59, 0.5),
-          inset 0 0 8px rgba(138, 255, 59, 0.2);
-      }
-      50% {
-        border-color: rgba(215, 255, 145, 1);
-        box-shadow:
-          0 0 22px rgba(138, 255, 59, 0.9),
-          0 0 32px rgba(92, 235, 32, 0.45),
-          inset 0 0 14px rgba(138, 255, 59, 0.35);
-      }
+      text-shadow: 0 0 10px rgba(145, 255, 64, 0.85), 0 1px 4px rgba(0, 0, 0, 0.95);
+      box-shadow:
+        0 0 18px rgba(138, 255, 59, 0.78),
+        inset 0 0 12px rgba(155, 255, 77, 0.35);
     }
   </style>
 </head>
@@ -551,7 +559,7 @@
 
         <!-- Зона нажатия на домик Кузница -->
         <button type="button" class="building-hotspot hotspot-forge" id="open-forge-btn" aria-label="Кузница">
-          <div class="pulsar-frame building-plate">
+          <div class="building-plate">
             <div class="building-plate-title" id="map-forge-title">Кузница</div>
             <div class="building-plate-sub" id="map-forge-sub">ур. 1</div>
           </div>
@@ -559,7 +567,7 @@
 
         <!-- Зона нажатия на домик Склад -->
         <button type="button" class="building-hotspot hotspot-storage" id="open-storage-btn" aria-label="Склад">
-          <div class="pulsar-frame building-plate">
+          <div class="building-plate">
             <div class="building-plate-title" id="map-storage-title">Склад</div>
             <div class="mini-bar">
               <div class="mini-bar-fill" id="map-storage-bar"></div>
@@ -666,9 +674,9 @@
     </div>
 
     <nav class="bottom-nav" aria-label="Нижняя навигация">
-      <button type="button" class="pulsar-frame nav-btn active" data-target="screen-base">База</button>
-      <button type="button" class="pulsar-frame nav-btn" data-target="screen-tasks">Задания</button>
-      <button type="button" class="pulsar-frame nav-btn" data-target="screen-blog">Блог</button>
+      <button type="button" class="nav-btn active" data-target="screen-base">База</button>
+      <button type="button" class="nav-btn" data-target="screen-tasks">Задания</button>
+      <button type="button" class="nav-btn" data-target="screen-blog">Блог</button>
     </nav>
   </div>
 
@@ -697,7 +705,7 @@
       hammerLevel: 1,
       storageLevel: 1,
       storedCoins: 180,
-      forgeEndTime: null, // timestamp (ms) окончания текущей ковки
+      forgeEndTime: null,
       lang: 'ru',
       lastTick: Date.now()
     };
@@ -734,9 +742,6 @@
       return Math.round(100 * Math.pow(1.13, level - 1));
     }
 
-    // Длительность ковки текущего уровня (до следующего уровня) в секундах:
-    // 1 ур -> 5 мин, 2 ур -> 10 мин, 3 ур -> 15 мин, 4 ур -> 30 мин,
-    // 5 ур -> 1 ч, 6 ур -> 1.5 ч, 7 ур -> 2 ч, далее +15 мин за уровень до 120.
     function getCraftDurationSeconds(level) {
       const fixedMinutes = {
         1: 5,
@@ -810,7 +815,6 @@
       return isEn ? `${m}m` : `${m} мин`;
     }
 
-    // Завершение ковки, если таймер истёк (в т.ч. в офлайне), и учёт накопления на складе
     function processTimersAndProgress() {
       const now = Date.now();
       let completedForge = false;
