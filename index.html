@@ -655,12 +655,13 @@
       background: linear-gradient(90deg, #ff6b4a, #ffd24c);
     }
 
-    /* Выезжающие вкладки (Кузница и Склад) */
+    /* Выезжающие вкладки (Кузница и Склад) в стиле рамки юзернейма и сцены */
     .modal-backdrop {
       display: none;
       position: absolute;
       inset: 0;
-      background: rgba(5, 4, 3, 0.74);
+      background: rgba(5, 9, 6, 0.78);
+      backdrop-filter: blur(5px);
       z-index: 30;
       align-items: flex-end;
       justify-content: center;
@@ -671,14 +672,51 @@
     }
 
     .bottom-sheet {
+      position: relative;
       width: 100%;
       max-height: 86%;
       overflow-y: auto;
       border-radius: 22px 22px 0 0;
-      background: linear-gradient(180deg, #241b14 0%, #15100c 100%);
-      border-top: 2px solid #5e442c;
+      background: linear-gradient(180deg, rgba(17, 29, 16, 0.97) 0%, rgba(8, 13, 8, 0.99) 100%);
+      border-top: 1.5px solid rgba(138, 255, 59, 0.72);
+      border-left: 1px solid rgba(124, 255, 48, 0.28);
+      border-right: 1px solid rgba(124, 255, 48, 0.28);
       padding: 16px 14px 20px;
-      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.85);
+      box-shadow:
+        0 -8px 28px rgba(92, 255, 46, 0.22),
+        0 -14px 36px rgba(0, 0, 0, 0.92),
+        inset 0 1px 0 rgba(214, 255, 168, 0.35);
+      overflow-x: hidden;
+    }
+
+    .bottom-sheet::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -40%;
+      width: 180%;
+      height: 2px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(124, 255, 48, 0.2) 25%,
+        #f2ffd4 50%,
+        #8aff3b 62%,
+        transparent 100%
+      );
+      animation: sheetPulseSweep 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes sheetPulseSweep {
+      0%, 100% {
+        opacity: 0.45;
+        transform: translateX(-18%);
+      }
+      50% {
+        opacity: 1;
+        transform: translateX(18%);
+      }
     }
 
     .sheet-header {
@@ -698,9 +736,12 @@
     .building-thumb {
       width: 56px;
       height: 56px;
-      border-radius: 14px;
-      background: radial-gradient(circle at 35% 25%, #ff9e44, #6e2b0d 75%);
-      border: 1px solid rgba(255, 190, 100, 0.4);
+      border-radius: 15px;
+      background: radial-gradient(circle at 32% 25%, rgba(152, 255, 78, 0.32), rgba(20, 38, 18, 0.94) 72%);
+      border: 1.5px solid rgba(168, 255, 92, 0.78);
+      box-shadow:
+        0 0 14px rgba(124, 255, 48, 0.34),
+        inset 0 0 10px rgba(140, 255, 64, 0.16);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -710,13 +751,14 @@
 
     .sheet-h2 {
       font-size: 18px;
-      font-weight: 800;
-      color: #fff6e5;
+      font-weight: 900;
+      color: #f3ffe8;
+      text-shadow: 0 0 10px rgba(138, 255, 59, 0.38), 0 1px 3px rgba(0, 0, 0, 0.95);
     }
 
     .sheet-desc {
       font-size: 12px;
-      color: #cbbba6;
+      color: #c2dcb2;
       margin-top: 3px;
       line-height: 1.35;
     }
@@ -725,18 +767,30 @@
       width: 32px;
       height: 32px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.06);
-      color: #e6dac8;
-      font-size: 16px;
+      border: 1.5px solid rgba(138, 255, 59, 0.52);
+      background: rgba(16, 28, 15, 0.88);
+      color: #e6ffd4;
+      box-shadow: 0 0 10px rgba(118, 255, 46, 0.24);
+      font-size: 15px;
+      font-weight: 800;
       cursor: pointer;
       flex-shrink: 0;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    }
+
+    .sheet-close:active {
+      background: rgba(34, 78, 18, 0.78);
+      border-color: #a8ff5c;
+      box-shadow: 0 0 14px rgba(138, 255, 59, 0.65);
     }
 
     .card-box {
-      background: rgba(38, 29, 21, 0.78);
-      border: 1px solid rgba(255, 200, 120, 0.16);
-      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(18, 31, 17, 0.88) 0%, rgba(10, 17, 10, 0.94) 100%);
+      border: 1.5px solid rgba(124, 255, 48, 0.36);
+      box-shadow:
+        0 0 12px rgba(92, 255, 46, 0.12),
+        inset 0 1px 0 rgba(190, 255, 130, 0.14);
+      border-radius: 15px;
       padding: 12px;
       margin-bottom: 12px;
     }
@@ -750,9 +804,10 @@
     .tool-emoji {
       width: 48px;
       height: 48px;
-      border-radius: 12px;
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid rgba(255, 210, 140, 0.2);
+      border-radius: 13px;
+      background: radial-gradient(circle at 35% 25%, rgba(138, 255, 59, 0.22), rgba(8, 14, 8, 0.92));
+      border: 1.5px solid rgba(145, 255, 64, 0.55);
+      box-shadow: 0 0 10px rgba(118, 255, 46, 0.22);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -762,13 +817,15 @@
     .tool-name {
       font-size: 15px;
       font-weight: 800;
-      color: #fff3dc;
+      color: #f3ffe8;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
     }
 
     .tool-meta {
       font-size: 12px;
-      color: #d4c3aa;
+      color: #b7ea96;
       margin-top: 2px;
+      font-weight: 600;
     }
 
     .row-between {
@@ -781,7 +838,8 @@
     .progress-track {
       height: 8px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(140, 255, 90, 0.14);
+      border: 1px solid rgba(124, 255, 48, 0.24);
       overflow: hidden;
       margin: 10px 0 7px;
     }
@@ -790,24 +848,25 @@
       height: 100%;
       width: 0%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #ffcf48, #ff8c1a);
+      background: linear-gradient(90deg, #6cff2e 0%, #c8ff70 100%);
+      box-shadow: 0 0 10px rgba(124, 255, 48, 0.72);
       transition: width 0.2s ease;
     }
 
     .sub-row-text {
       font-size: 12px;
-      color: #c8b69d;
+      color: #b7d6a6;
     }
 
     .upgrade-title {
       font-size: 14px;
       font-weight: 800;
-      color: #fff3dc;
+      color: #f3ffe8;
     }
 
     .upgrade-gain {
       font-size: 12px;
-      color: #d6c3a7;
+      color: #c7e3b8;
       margin-top: 4px;
       margin-bottom: 10px;
       line-height: 1.4;
@@ -816,19 +875,27 @@
     .gold-btn {
       width: 100%;
       padding: 13px;
-      border: none;
+      border: 1px solid rgba(255, 232, 145, 0.65);
       border-radius: 12px;
       background: linear-gradient(180deg, #ffd859 0%, #e59319 100%);
-      color: #1b1104;
+      color: #161004;
       font-size: 15px;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(229, 147, 25, 0.35);
+      box-shadow:
+        0 4px 16px rgba(229, 147, 25, 0.36),
+        0 0 12px rgba(124, 255, 48, 0.18);
       margin-top: 8px;
+      transition: transform 0.12s ease, filter 0.14s ease;
+    }
+
+    .gold-btn:active:not(:disabled) {
+      transform: scale(0.98);
+      filter: brightness(1.06);
     }
 
     .gold-btn:disabled {
-      opacity: 0.45;
+      opacity: 0.42;
       cursor: not-allowed;
       box-shadow: none;
     }
@@ -842,18 +909,20 @@
 
     .milestone-slot {
       padding: 7px 4px;
-      border-radius: 10px;
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 11px;
+      background: rgba(9, 16, 9, 0.82);
+      border: 1px solid rgba(124, 255, 48, 0.2);
       text-align: center;
       font-size: 11px;
-      color: #9e8f7b;
+      font-weight: 700;
+      color: #7c9772;
     }
 
     .milestone-slot.unlocked {
-      border-color: rgba(255, 204, 72, 0.65);
-      color: #ffe7a3;
-      background: rgba(255, 180, 40, 0.12);
+      border-color: #a8ff5c;
+      color: #efffde;
+      background: rgba(42, 92, 24, 0.52);
+      box-shadow: 0 0 10px rgba(124, 255, 48, 0.32);
     }
 
     .milestone-slot span {
@@ -864,16 +933,21 @@
 
     .sheet-footer-note {
       font-size: 12px;
-      color: #cbbba6;
+      color: #b4d4a5;
       text-align: center;
       line-height: 1.4;
     }
 
     .sheet-footer-coins {
-      margin-top: 8px;
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: rgba(13, 24, 13, 0.88);
+      border: 1px solid rgba(138, 255, 59, 0.42);
+      box-shadow: 0 0 10px rgba(118, 255, 46, 0.16);
       font-size: 13px;
       font-weight: 800;
-      color: #ffd86b;
+      color: #e9ffd2;
       text-align: left;
     }
 
