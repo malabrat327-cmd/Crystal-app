@@ -325,7 +325,6 @@
       backdrop-filter: blur(8px);
     }
 
-    /* Вращающийся световой пульс, который обходит весь контур рамки по кругу */
     .ring-pulse::before {
       content: "";
       position: absolute;
@@ -338,7 +337,6 @@
       z-index: 0;
     }
 
-    /* Внутренняя подложка, оставляющая открытой только линию рамки */
     .ring-pulse::after {
       content: "";
       position: absolute;
@@ -1090,8 +1088,8 @@
             <div class="progress-fill" id="storage-fill-bar"></div>
           </div>
           <div class="row-between sub-row-text">
-            <span id="storage-amount-text">0 / 2 500</span>
-            <span id="storage-timer-text">Заполнится через 2 ч 0 мин</span>
+            <span id="storage-amount-text">0 / 300</span>
+            <span id="storage-timer-text">Заполнится через 10 ч 0 мин</span>
           </div>
           <button type="button" class="gold-btn" id="collect-storage-btn">Собрать</button>
         </div>
@@ -1099,7 +1097,7 @@
         <div class="card-box">
           <div class="upgrade-title" id="storage-upgrade-title">Улучшить до ур. 2</div>
           <div class="upgrade-gain" id="storage-upgrade-desc">
-            Вместимость: 2 500 → 3 200 монет
+            Вместимость: 300 → 366 монет
           </div>
           <button type="button" class="gold-btn" id="upgrade-storage-btn">Улучшить за 140</button>
         </div>
@@ -1122,9 +1120,20 @@
       tg.expand();
     }
 
-    const STORAGE_KEY = 'crystal_app_state_v3';
+    const STORAGE_KEY = 'crystal_app_state_v4';
     const MAX_HAMMER_LEVEL = 120;
-    const MAX_STORAGE_HOURS = 8;
+    const MAX_STORAGE_HOURS = 10;
+
+    // Базовая скорость: 300 монет за 10 часов = 30 монет/час
+    const BASE_COINS_PER_HOUR = 30;
+    // Плавный прирост скорости за каждый уровень кузницы (монет/час)
+    const COINS_PER_HOUR_PER_LEVEL = 1.6;
+    // Небольшой дополнительный прирост скорости за каждую открытую веху инструмента (монет/час)
+    const MILESTONE_RATE_BONUS_PER_HOUR = 2.5;
+
+    // Начальная вместимость склада: 300 монет (ровно 10 часов на 1 уровне)
+    const BASE_STORAGE_CAPACITY = 300;
+    const STORAGE_CAPACITY_GROWTH = 1.22;
 
     const MILESTONES = [
       { level: 1, icon: '🔨', ru: 'Деревянный молот', en: 'Wooden Hammer' },
@@ -1139,7 +1148,7 @@
       coins: 300,
       hammerLevel: 1,
       storageLevel: 1,
-      storedCoins: 180,
+      storedCoins: 0,
       forgeEndTime: null,
       lang: 'ru',
       lastTick: Date.now()
@@ -1213,8 +1222,16 @@
       return Number((1.5 + (level - 1) * 1.45 + milestoneBonus).toFixed(1));
     }
 
+    // Скорость добычи монет в час зависит от уровня кузницы (понемногу растёт с каждым уровнем)
+    function getCoinsPerHour(hammerLevel) {
+      const unlockedMilestones = MILESTONES.filter(m => hammerLevel >= m.level).length;
+      const levelBonus = (hammerLevel - 1) * COINS_PER_HOUR_PER_LEVEL;
+      const milestoneBonus = unlockedMilestones * MILESTONE_RATE_BONUS_PER_HOUR;
+      return Number((BASE_COINS_PER_HOUR + levelBonus + milestoneBonus).toFixed(2));
+    }
+
     function getCoinsPerSecond(hammerLevel) {
-      return getHashrate(hammerLevel) * 0.4;
+      return getCoinsPerHour(hammerLevel) / 3600;
     }
 
     function getHammerUpgradeCost(level) {
@@ -1260,7 +1277,7 @@
     }
 
     function getStorageCapacity(storageLevel) {
-      return Math.round(2500 * Math.pow(1.26, storageLevel - 1));
+      return Math.round(BASE_STORAGE_CAPACITY * Math.pow(STORAGE_CAPACITY_GROWTH, storageLevel - 1));
     }
 
     function getStorageUpgradeCost(storageLevel) {
@@ -1309,7 +1326,7 @@
         }
       }
 
-      const elapsedSec = Math.max(0, Math.min(8 * 3600, (now - (state.lastTick || now)) / 1000));
+      const elapsedSec = Math.max(0, Math.min(MAX_STORAGE_HOURS * 3600, (now - (state.lastTick || now)) / 1000));
       const cap = getStorageCapacity(state.storageLevel);
       if (state.storedCoins < cap) {
         state.storedCoins = Math.min(cap, (state.storedCoins || 0) + elapsedSec * getCoinsPerSecond(state.hammerLevel));
@@ -1332,6 +1349,8 @@
 
       const currentH = getHashrate(state.hammerLevel);
       const nextH = getHashrate(Math.min(MAX_HAMMER_LEVEL, state.hammerLevel + 1));
+      const currentRateHour = getCoinsPerHour(state.hammerLevel);
+      const nextRateHour = getCoinsPerHour(Math.min(MAX_HAMMER_LEVEL, state.hammerLevel + 1));
       const hammerCost = getHammerUpgradeCost(state.hammerLevel);
       const craftSec = getCraftDurationSeconds(state.hammerLevel);
       const craftLabel = formatCraftDuration(craftSec, isEn);
@@ -1342,8 +1361,7 @@
       const nextCap = getStorageCapacity(state.storageLevel + 1);
       const storageCost = getStorageUpgradeCost(state.storageLevel);
       const ratePerSec = getCoinsPerSecond(state.hammerLevel);
-      const ratePerHour = ratePerSec * 3600;
-      const hoursCapacity = cap / ratePerHour;
+      const hoursCapacity = cap / currentRateHour;
       const storagePct = Math.min(100, Math.round((state.storedCoins / cap) * 100));
       const remainingCoins = Math.max(0, cap - state.storedCoins);
       const secToFull = ratePerSec > 0 ? remainingCoins / ratePerSec : 0;
@@ -1372,8 +1390,8 @@
       document.getElementById('current-tool-emoji').textContent = currentTool.icon;
       document.getElementById('current-tool-name').textContent = isEn ? currentTool.en : currentTool.ru;
       document.getElementById('current-tool-meta').textContent = isEn
-        ? `Level ${state.hammerLevel} of ${MAX_HAMMER_LEVEL} · ${currentH} H`
-        : `Уровень ${state.hammerLevel} из ${MAX_HAMMER_LEVEL} · ${currentH} H`;
+        ? `Level ${state.hammerLevel} of ${MAX_HAMMER_LEVEL} · ${currentH} H · ${currentRateHour}/h`
+        : `Уровень ${state.hammerLevel} из ${MAX_HAMMER_LEVEL} · ${currentH} H · ${currentRateHour}/ч`;
 
       const progressEl = document.getElementById('milestone-progress');
       const milestoneTextEl = document.getElementById('next-milestone-text');
@@ -1393,7 +1411,7 @@
       const forgeBtn = document.getElementById('forge-upgrade-btn');
       if (state.hammerLevel >= MAX_HAMMER_LEVEL) {
         document.getElementById('upgrade-title').textContent = isEn ? 'Max level reached' : 'Достигнут макс. уровень';
-        document.getElementById('upgrade-gain').textContent = `${currentH} H`;
+        document.getElementById('upgrade-gain').textContent = `${currentH} H · ${currentRateHour}/ч`;
         forgeBtn.disabled = true;
         forgeBtn.textContent = isEn ? 'MAX' : 'МАКС.';
       } else if (isForging) {
@@ -1402,8 +1420,8 @@
           ? `Forging lv. ${state.hammerLevel + 1}...`
           : `Куётся ур. ${state.hammerLevel + 1}...`;
         document.getElementById('upgrade-gain').textContent = isEn
-          ? `${currentH} → ${nextH} H · left ${leftStr}`
-          : `${currentH} → ${nextH} H · осталось ${leftStr}`;
+          ? `${currentH} → ${nextH} H · ${currentRateHour} → ${nextRateHour}/h · left ${leftStr}`
+          : `${currentH} → ${nextH} H · ${currentRateHour} → ${nextRateHour}/ч · осталось ${leftStr}`;
         forgeBtn.disabled = true;
         forgeBtn.textContent = isEn ? `Forging (${leftStr})` : `Ковка (${leftStr})`;
       } else {
@@ -1411,8 +1429,8 @@
           ? `Upgrade to lv. ${state.hammerLevel + 1}`
           : `Улучшить до ур. ${state.hammerLevel + 1}`;
         document.getElementById('upgrade-gain').textContent = isEn
-          ? `${currentH} → ${nextH} H · forge ${craftLabel}`
-          : `${currentH} → ${nextH} H · ковка ${craftLabel}`;
+          ? `${currentH} → ${nextH} H · ${currentRateHour} → ${nextRateHour}/h · forge ${craftLabel}`
+          : `${currentH} → ${nextH} H · ${currentRateHour} → ${nextRateHour}/ч · ковка ${craftLabel}`;
         forgeBtn.disabled = state.coins < hammerCost;
         forgeBtn.textContent = isEn ? `Forge for ${formatNum(hammerCost)}` : `Ковать за ${formatNum(hammerCost)}`;
       }
@@ -1428,8 +1446,8 @@
       }).join('');
 
       document.getElementById('forge-footer-note').textContent = isEn
-        ? '✦ Hashrate boosts coin mining and unlocks larger storage upgrades'
-        : '✦ Хешрейт ускоряет добычу монет и открывает улучшение склада';
+        ? '✦ Forge upgrades slowly boost hourly coin mining and unlock larger storage'
+        : '✦ Уровни кузницы плавно ускоряют добычу монет в час и открывают улучшение склада';
       document.getElementById('forge-coins-line').textContent = isEn
         ? `Coins: ${formatNum(state.coins)}`
         : `Монеты: ${formatNum(state.coins)}`;
@@ -1441,8 +1459,8 @@
 
       document.getElementById('storage-loot-label').textContent = isEn ? 'Storage loot' : 'Добыча на складе';
       document.getElementById('storage-level-badge').textContent = isEn
-        ? `lv. ${state.storageLevel}`
-        : `ур. ${state.storageLevel}`;
+        ? `lv. ${state.storageLevel} · ${currentRateHour}/h`
+        : `ур. ${state.storageLevel} · ${currentRateHour}/ч`;
       document.getElementById('storage-fill-bar').style.width = `${storagePct}%`;
       document.getElementById('storage-amount-text').textContent = `${formatNum(state.storedCoins)} / ${formatNum(cap)}`;
 
@@ -1468,8 +1486,8 @@
       if (hoursCapacity >= MAX_STORAGE_HOURS) {
         storageUpTitle.textContent = isEn ? 'Storage is large enough' : 'Склад достаточно большой';
         storageUpDesc.textContent = isEn
-          ? `Holds ${hoursCapacity.toFixed(1)}h of loot — storage cannot exceed ${MAX_STORAGE_HOURS}h. Upgrade unlocks when hashrate grows.`
-          : `Вмещает ${hoursCapacity.toFixed(1).replace('.', ',')} ч добычи — склад не может быть больше ${MAX_STORAGE_HOURS} ч. Улучшение откроется, когда вырастет хешрейт.`;
+          ? `Holds ${hoursCapacity.toFixed(1)}h of loot — storage cannot exceed ${MAX_STORAGE_HOURS}h. Upgrade unlocks when forge rate grows.`
+          : `Вмещает ${hoursCapacity.toFixed(1).replace('.', ',')} ч добычи — склад не может быть больше ${MAX_STORAGE_HOURS} ч. Улучшение откроется, когда вырастет скорость в кузнице.`;
         storageUpBtn.style.display = 'none';
       } else {
         storageUpTitle.textContent = isEn
@@ -1523,7 +1541,7 @@
 
     document.getElementById('upgrade-storage-btn').addEventListener('click', () => {
       const cap = getStorageCapacity(state.storageLevel);
-      const ratePerHour = getCoinsPerSecond(state.hammerLevel) * 3600;
+      const ratePerHour = getCoinsPerHour(state.hammerLevel);
       if (cap / ratePerHour >= MAX_STORAGE_HOURS) return;
 
       const cost = getStorageUpgradeCost(state.storageLevel);
