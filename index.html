@@ -287,7 +287,7 @@
       }
     }
 
-    /* Верхняя панель: слева юзернейм с фото профиля, справа язык слева от хешрейта и монеты под хешрейтом */
+    /* Верхняя панель: пульсирующая рамка с бегущим импульсом по краю */
     .top-hud {
       position: absolute;
       top: 9px;
@@ -312,8 +312,116 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 5px;
+      gap: 6px;
       flex-shrink: 0;
+    }
+
+    .pulse-frame {
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(8px);
+      isolation: isolate;
+    }
+
+    /* Бегущий световой пульс вдоль контура рамки */
+    .pulse-frame::before {
+      content: "";
+      position: absolute;
+      bottom: -1px;
+      left: -45%;
+      width: 45%;
+      height: 3px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 3;
+      animation: borderSweep 2.5s linear infinite;
+    }
+
+    /* Мягкое дыхание свечения рамки */
+    .pulse-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 2;
+      animation: framePulseGlow 2.5s ease-in-out infinite;
+    }
+
+    .pulse-green {
+      background: linear-gradient(180deg, rgba(16, 26, 15, 0.9) 0%, rgba(8, 13, 8, 0.95) 100%);
+      border: 1.5px solid rgba(118, 255, 46, 0.78);
+      box-shadow:
+        0 0 12px rgba(92, 255, 46, 0.42),
+        inset 0 0 10px rgba(92, 255, 46, 0.16);
+    }
+
+    .pulse-green::before {
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(138, 255, 59, 0.45) 35%,
+        #e8ffbd 70%,
+        rgba(138, 255, 59, 0.45) 90%,
+        transparent 100%
+      );
+      box-shadow: 0 0 10px rgba(138, 255, 59, 0.95);
+    }
+
+    .pulse-green::after {
+      box-shadow: inset 0 0 10px rgba(124, 255, 48, 0.14);
+    }
+
+    .pulse-amber {
+      background: linear-gradient(180deg, rgba(28, 17, 12, 0.9) 0%, rgba(13, 9, 8, 0.95) 100%);
+      border: 1.5px solid rgba(255, 94, 72, 0.78);
+      box-shadow:
+        0 0 12px rgba(255, 76, 56, 0.42),
+        inset 0 0 10px rgba(255, 110, 60, 0.16);
+    }
+
+    .pulse-amber::before {
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 110, 72, 0.45) 35%,
+        #ffd4a8 70%,
+        rgba(255, 110, 72, 0.45) 90%,
+        transparent 100%
+      );
+      box-shadow: 0 0 10px rgba(255, 108, 68, 0.95);
+      animation-delay: 0.7s;
+    }
+
+    .pulse-amber::after {
+      box-shadow: inset 0 0 10px rgba(255, 108, 68, 0.15);
+      animation-delay: 0.7s;
+    }
+
+    @keyframes borderSweep {
+      0% {
+        left: -48%;
+        opacity: 0.35;
+      }
+      15% {
+        opacity: 1;
+      }
+      85% {
+        opacity: 1;
+      }
+      100% {
+        left: 112%;
+        opacity: 0.35;
+      }
+    }
+
+    @keyframes framePulseGlow {
+      0%, 100% {
+        opacity: 0.55;
+      }
+      50% {
+        opacity: 1;
+      }
     }
 
     .player-badge {
@@ -322,16 +430,12 @@
       align-items: center;
       gap: 6px;
       padding: 4px 10px 4px 5px;
-      border-radius: 11px;
-      background: linear-gradient(180deg, rgba(24, 34, 20, 0.92) 0%, rgba(12, 17, 11, 0.94) 100%);
-      border: 1px solid rgba(138, 255, 59, 0.45);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65), inset 0 0 8px rgba(118, 255, 46, 0.14);
+      border-radius: 14px;
       font-size: 11.5px;
       font-weight: 800;
-      color: #eaffd8;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
-      backdrop-filter: blur(6px);
-      max-width: 146px;
+      color: #f3ffe8;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+      max-width: 148px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -339,13 +443,14 @@
 
     .player-avatar-wrap {
       position: relative;
+      z-index: 4;
       width: 22px;
       height: 22px;
-      border-radius: 7px;
+      border-radius: 8px;
       overflow: hidden;
-      border: 1px solid rgba(168, 255, 92, 0.7);
+      border: 1px solid rgba(168, 255, 92, 0.8);
       background: linear-gradient(135deg, #2d5e24 0%, #122110 100%);
-      box-shadow: 0 0 8px rgba(124, 255, 48, 0.4);
+      box-shadow: 0 0 8px rgba(124, 255, 48, 0.45);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -363,6 +468,8 @@
     }
 
     #hud-username {
+      position: relative;
+      z-index: 4;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -372,19 +479,30 @@
       pointer-events: auto;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      padding: 5px 9px;
-      border-radius: 10px;
-      background: linear-gradient(180deg, rgba(22, 34, 19, 0.92) 0%, rgba(12, 17, 11, 0.94) 100%);
-      border: 1px solid rgba(138, 255, 59, 0.45);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
-      color: #e8ffd2;
-      font-size: 11.5px;
+      gap: 4px;
+      padding: 4px 6px;
+      border-radius: 14px;
+      color: #e8e2dc;
+      font-size: 10.5px;
       font-weight: 900;
       letter-spacing: 0.4px;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
+    }
+
+    .lang-pill span {
+      position: relative;
+      z-index: 4;
+      padding: 2px 5px;
+      border-radius: 999px;
+      line-height: 1.1;
+    }
+
+    .lang-pill span.is-active {
+      background: radial-gradient(circle at 35% 30%, #ff5a4e 0%, #c91d25 85%);
+      color: #fff5f4;
+      box-shadow: 0 0 8px rgba(255, 68, 56, 0.75);
     }
 
     .hud-pill {
@@ -393,17 +511,18 @@
       align-items: center;
       gap: 5px;
       padding: 5px 9px;
-      border-radius: 10px;
-      background: linear-gradient(180deg, rgba(28, 22, 16, 0.92) 0%, rgba(13, 15, 12, 0.94) 100%);
-      border: 1px solid rgba(255, 204, 92, 0.42);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65), inset 0 0 6px rgba(255, 195, 70, 0.12);
+      border-radius: 14px;
       font-size: 11.5px;
       font-weight: 800;
-      color: #fff3d1;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
-      backdrop-filter: blur(6px);
+      color: #fff5e6;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
       white-space: nowrap;
       flex-shrink: 0;
+    }
+
+    .hud-pill > span {
+      position: relative;
+      z-index: 4;
     }
 
     .coin-dot {
@@ -411,7 +530,7 @@
       height: 13px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, #fff394, #f5b719 70%, #b37400);
-      box-shadow: 0 0 7px rgba(245, 183, 25, 0.65);
+      box-shadow: 0 0 7px rgba(245, 183, 25, 0.75);
       flex-shrink: 0;
     }
 
@@ -419,8 +538,8 @@
       width: 13px;
       height: 13px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.14);
-      color: #e0d3be;
+      background: rgba(255, 255, 255, 0.15);
+      color: #f3e6d6;
       font-size: 10px;
       display: inline-flex;
       align-items: center;
@@ -819,7 +938,7 @@
 <body>
   <div class="app">
     <header class="top-hud">
-      <div class="player-badge" id="player-badge" title="Игрок">
+      <div class="player-badge pulse-frame pulse-green" id="player-badge" title="Игрок">
         <span class="player-avatar-wrap" id="player-avatar-wrap">
           <img id="player-avatar-img" class="player-avatar-img" alt="Аватар" style="display:none;" />
           <span id="player-avatar-fallback">M</span>
@@ -828,16 +947,19 @@
       </div>
 
       <div class="top-right-group">
-        <button type="button" class="lang-pill" id="lang-toggle">RU</button>
+        <button type="button" class="lang-pill pulse-frame pulse-amber" id="lang-toggle" aria-label="Переключить язык">
+          <span id="lang-ru" class="is-active">RU</span>
+          <span id="lang-en">EN</span>
+        </button>
 
         <div class="top-right-stack">
-          <div class="hud-pill" id="hash-pill">
+          <div class="hud-pill pulse-frame pulse-amber" id="hash-pill">
             <span>⚒</span>
             <span id="hud-hash">1.5 H</span>
             <span class="hud-q">?</span>
           </div>
 
-          <div class="hud-pill" id="coins-pill">
+          <div class="hud-pill pulse-frame pulse-amber" id="coins-pill">
             <span class="coin-dot"></span>
             <span id="hud-coins">0</span>
             <span class="hud-q">?</span>
@@ -1238,7 +1360,8 @@
       renderPlayerProfile();
       document.getElementById('hud-coins').textContent = formatNum(state.coins);
       document.getElementById('hud-hash').textContent = `${currentH} H`;
-      document.getElementById('lang-toggle').textContent = isEn ? 'EN' : 'RU';
+      document.getElementById('lang-ru').classList.toggle('is-active', !isEn);
+      document.getElementById('lang-en').classList.toggle('is-active', isEn);
 
       document.getElementById('map-forge-title').textContent = isEn ? 'Forge' : 'Кузница';
       document.getElementById('map-forge-sub').textContent = isForging
