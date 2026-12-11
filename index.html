@@ -655,6 +655,299 @@
       background: linear-gradient(90deg, #ff6b4a, #ffd24c);
     }
 
+    /* Экран Заданий: деревянный стенд с верхней планкой вкладок и прокруткой карточек */
+    .tasks-scene {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .tasks-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.86) saturate(1.06);
+      pointer-events: none;
+    }
+
+    .tasks-stand {
+      position: relative;
+      z-index: 12;
+      width: 92%;
+      max-width: 430px;
+      height: calc(100% - 76px);
+      margin: 68px auto 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Черепичная крыша над стендом */
+    .stand-roof {
+      width: 106%;
+      height: 54px;
+      flex-shrink: 0;
+      border-radius: 14px 14px 6px 6px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(38, 21, 11, 0.52) 0px,
+          rgba(38, 21, 11, 0.52) 22px,
+          rgba(145, 92, 50, 0.34) 22px,
+          rgba(145, 92, 50, 0.34) 24px
+        ),
+        linear-gradient(180deg, #7f4b27 0%, #4e2b14 58%, #2e170a 100%);
+      border: 2px solid #9c6234;
+      box-shadow:
+        0 6px 16px rgba(0, 0, 0, 0.75),
+        inset 0 2px 0 rgba(235, 174, 108, 0.35);
+      position: relative;
+      z-index: 3;
+    }
+
+    .stand-roof::after {
+      content: "";
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: -5px;
+      height: 7px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #9b6032 0%, #462511 100%);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Верхняя горизонтальная перекладина с 3 кнопками-вкладками */
+    .stand-topbar {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 8px 8px 7px;
+      margin-top: 2px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #744423 0%, #492812 65%, #301809 100%);
+      border: 2px solid #9b6134;
+      box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(238, 180, 114, 0.36);
+      position: relative;
+      z-index: 4;
+      flex-shrink: 0;
+    }
+
+    .stand-tab-btn {
+      padding: 8px 4px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(226, 168, 102, 0.35);
+      background: linear-gradient(180deg, rgba(54, 30, 14, 0.92) 0%, rgba(31, 16, 7, 0.96) 100%);
+      color: #f3dcc0;
+      font-size: 11.5px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease, background 0.14s ease;
+    }
+
+    .stand-tab-btn:active {
+      transform: scale(0.96);
+    }
+
+    .stand-tab-btn.active {
+      background: linear-gradient(180deg, rgba(64, 38, 16, 0.96) 0%, rgba(36, 20, 8, 0.98) 100%);
+      border-color: #ffd369;
+      color: #fff4cf;
+      text-shadow: 0 0 9px rgba(255, 204, 88, 0.65), 0 1px 3px rgba(0, 0, 0, 0.95);
+      box-shadow:
+        0 0 12px rgba(255, 196, 72, 0.45),
+        inset 0 0 8px rgba(255, 210, 96, 0.22);
+    }
+
+    /* Деревянная рама с прокручиваемым списком карточек */
+    .stand-board {
+      position: relative;
+      flex: 1;
+      width: 96%;
+      min-height: 0;
+      margin-top: -2px;
+      padding: 12px 14px 14px;
+      border-radius: 0 0 16px 16px;
+      background: linear-gradient(180deg, #5c3419 0%, #3d210e 100%);
+      border-left: 6px solid #7d4924;
+      border-right: 6px solid #7d4924;
+      border-bottom: 7px solid #6a3c1c;
+      box-shadow:
+        0 12px 26px rgba(0, 0, 0, 0.85),
+        inset 0 4px 12px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Декоративные фонарики по бокам стойки */
+    .stand-board::before,
+    .stand-board::after {
+      content: "";
+      position: absolute;
+      top: 12px;
+      width: 10px;
+      height: 16px;
+      border-radius: 4px;
+      background: radial-gradient(circle, #fff3a1 0%, #ff9d2e 70%, #8c3d00 100%);
+      box-shadow: 0 0 14px rgba(255, 174, 52, 0.85);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .stand-board::before {
+      left: 3px;
+    }
+
+    .stand-board::after {
+      right: 3px;
+    }
+
+    .tasks-scroll-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 2px 2px 10px;
+    }
+
+    .tasks-scroll-list::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .tasks-scroll-list::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.28);
+      border-radius: 999px;
+    }
+
+    .tasks-scroll-list::-webkit-scrollbar-thumb {
+      background: rgba(235, 178, 106, 0.55);
+      border-radius: 999px;
+    }
+
+    /* Светлая пергаментно-кремовая табличка задания/достижения как на картинке */
+    .quest-plank {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #fbf1d8 0%, #ebd7ae 100%);
+      border: 1.5px solid #b58952;
+      box-shadow:
+        0 4px 10px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 252, 240, 0.85);
+      color: #2d1b0d;
+      flex-shrink: 0;
+    }
+
+    .quest-plank.featured {
+      border: 2px solid #e6a825;
+      background: linear-gradient(180deg, #fff6dc 0%, #f1dca9 100%);
+      box-shadow:
+        0 0 12px rgba(255, 198, 64, 0.42),
+        0 4px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .quest-plank-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .quest-icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      background: linear-gradient(180deg, #5d3b22 0%, #341e0f 100%);
+      border: 1.5px solid #c99642;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 2px rgba(255, 224, 150, 0.35);
+    }
+
+    .quest-text-col {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .quest-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #28170a;
+      line-height: 1.2;
+    }
+
+    .quest-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #5c3e24;
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+
+    .quest-reward {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #8a5200;
+    }
+
+    .quest-action-btn {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #8a5612;
+      background: linear-gradient(180deg, #ffd859 0%, #df8d16 100%);
+      color: #211204;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+    }
+
+    .quest-action-btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+      background: linear-gradient(180deg, #d8c7a6 0%, #b8a37c 100%);
+      color: #463522;
+      box-shadow: none;
+    }
+
+    .quest-check {
+      font-size: 18px;
+      font-weight: 900;
+      color: #5a4326;
+      padding: 0 4px;
+      flex-shrink: 0;
+    }
+
     /* Выезжающие вкладки (Кузница и Склад) в стиле рамки юзернейма и сцены */
     .modal-backdrop {
       display: none;
@@ -1099,7 +1392,29 @@
 
       <!-- Экран 2: Задания -->
       <section id="screen-tasks" class="screen" aria-label="Задания">
-        <img class="media-full" src="./tasks-bg.jpg" alt="Задания" />
+        <div class="tasks-scene">
+          <img class="tasks-bg-img" src="./tasks-bg.jpg" alt="" />
+
+          <div class="tasks-stand">
+            <div class="stand-roof" aria-hidden="true"></div>
+
+            <div class="stand-topbar" role="tablist" aria-label="Разделы заданий">
+              <button type="button" class="stand-tab-btn" id="stand-tab-friends" data-tab="friends" role="tab" aria-selected="false">
+                Друзья
+              </button>
+              <button type="button" class="stand-tab-btn active" id="stand-tab-tasks" data-tab="tasks" role="tab" aria-selected="true">
+                Задания
+              </button>
+              <button type="button" class="stand-tab-btn" id="stand-tab-achievements" data-tab="achievements" role="tab" aria-selected="false">
+                Достижения
+              </button>
+            </div>
+
+            <div class="stand-board">
+              <div class="tasks-scroll-list" id="tasks-scroll-list"></div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- Экран 3: Блог -->
@@ -1228,7 +1543,7 @@
       tg.expand();
     }
 
-    const STORAGE_KEY = 'crystal_app_state_v6';
+    const STORAGE_KEY = 'crystal_app_state_v7';
     const MAX_HAMMER_LEVEL = 120;
 
     // Базовое время склада на 1 уровне кузницы: 10 часов
@@ -1259,6 +1574,12 @@
       storedCoins: 0,
       forgeEndTime: null,
       lang: 'ru',
+      standTab: 'tasks',
+      lastDailyClaimDay: null,
+      claimedQuests: [],
+      claimedAchievements: [],
+      invitedCount: 0,
+      claimedInviteBonus: false,
       lastTick: Date.now()
     };
 
@@ -1310,19 +1631,29 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return { ...defaultState };
-        return { ...defaultState, ...JSON.parse(raw) };
+        return {
+          ...defaultState,
+          ...JSON.parse(raw)
+        };
       } catch {
         return { ...defaultState };
       }
     }
 
     let state = loadState();
+    if (!Array.isArray(state.claimedQuests)) state.claimedQuests = [];
+    if (!Array.isArray(state.claimedAchievements)) state.claimedAchievements = [];
 
     function saveState() {
       state.lastTick = Date.now();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch {}
+    }
+
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
     }
 
     function getHashrate(level) {
@@ -1485,6 +1816,289 @@
 
     processTimersAndProgress();
 
+    function getStandItems(tab, isEn) {
+      const todayKey = getTodayKey();
+      const dailyClaimed = state.lastDailyClaimDay === todayKey;
+
+      if (tab === 'friends') {
+        const bonusReady = state.invitedCount >= 1 && !state.claimedInviteBonus;
+        return [
+          {
+            featured: true,
+            icon: '🤝',
+            title: isEn ? 'Invite Miner Friends' : 'Пригласить друзей',
+            sub: isEn
+              ? `Invited: ${state.invitedCount} · Share link & boost mining`
+              : `Приглашено: ${state.invitedCount} · Делись ссылкой и копи монеты`,
+            reward: isEn ? '+150 coins' : '+150 монет',
+            actionLabel: bonusReady
+              ? (isEn ? 'Claim' : 'Забрать')
+              : (state.claimedInviteBonus ? (isEn ? 'Claimed' : 'Получено') : (isEn ? 'Invite' : 'Пригласить')),
+            disabled: state.claimedInviteBonus,
+            actionType: bonusReady ? 'claim_invite' : 'share_invite'
+          },
+          {
+            featured: false,
+            icon: '⛏️',
+            title: isEn ? 'Squad Shaft Bonus' : 'Бонус шахты отряда',
+            sub: isEn ? 'Reach 3 invited miners for extra reward' : 'Пригласи 3 друзей в шахту для награды',
+            reward: isEn ? '+300 coins' : '+300 монет',
+            actionLabel: state.claimedQuests.includes('squad_3')
+              ? (isEn ? 'Done' : 'Готово')
+              : (state.invitedCount >= 3 ? (isEn ? 'Claim' : 'Забрать') : `${state.invitedCount}/3`),
+            disabled: state.claimedQuests.includes('squad_3') || state.invitedCount < 3,
+            actionType: 'quest',
+            questId: 'squad_3',
+            rewardAmount: 300
+          },
+          {
+            featured: false,
+            icon: '💎',
+            title: isEn ? 'Crystal Guild Check-in' : 'Проверка отряда в шахте',
+            sub: isEn ? 'Log active mining status with your squad' : 'Отметь активность своего отряда',
+            reward: isEn ? '+90 coins' : '+90 монет',
+            actionLabel: state.claimedQuests.includes('guild_ping')
+              ? (isEn ? 'Done' : 'Готово')
+              : (isEn ? 'Claim' : 'Забрать'),
+            disabled: state.claimedQuests.includes('guild_ping'),
+            actionType: 'quest',
+            questId: 'guild_ping',
+            rewardAmount: 90
+          }
+        ];
+      }
+
+      if (tab === 'achievements') {
+        const achList = [
+          {
+            id: 'forge_3',
+            icon: '⚒️',
+            title: isEn ? 'Master Smith Lv. 3' : 'Кузнец ур. 3',
+            sub: isEn ? `Forge level: ${state.hammerLevel}/3` : `Уровень кузницы: ${state.hammerLevel}/3`,
+            reward: isEn ? '+200 coins' : '+200 монет',
+            ready: state.hammerLevel >= 3
+          },
+          {
+            id: 'storage_2',
+            icon: '🏚️',
+            title: isEn ? 'Deep Vault Lv. 2' : 'Глубокий склад ур. 2',
+            sub: isEn ? `Storage level: ${state.storageLevel}/2` : `Уровень склада: ${state.storageLevel}/2`,
+            reward: isEn ? '+180 coins' : '+180 монет',
+            ready: state.storageLevel >= 2
+          },
+          {
+            id: 'coins_600',
+            icon: '🪙',
+            title: isEn ? 'First 600 Coins' : 'Первые 600 монет',
+            sub: isEn ? `Balance: ${formatNum(state.coins)}/600` : `На балансе: ${formatNum(state.coins)}/600`,
+            reward: isEn ? '+250 coins' : '+250 монет',
+            ready: state.coins >= 600
+          },
+          {
+            id: 'forge_10',
+            icon: '⛏️',
+            title: isEn ? 'Deep Vein Lv. 10' : 'Глубокая жила ур. 10',
+            sub: isEn ? `Forge level: ${state.hammerLevel}/10` : `Уровень кузницы: ${state.hammerLevel}/10`,
+            reward: isEn ? '+600 coins' : '+600 монет',
+            ready: state.hammerLevel >= 10
+          }
+        ];
+
+        return achList.map((a, idx) => {
+          const claimed = state.claimedAchievements.includes(a.id);
+          return {
+            featured: idx === 0 && a.ready && !claimed,
+            icon: a.icon,
+            title: a.title,
+            sub: a.sub,
+            reward: a.reward,
+            actionLabel: claimed ? '✓' : (a.ready ? (isEn ? 'Claim' : 'Забрать') : (isEn ? 'Locked' : 'В пути')),
+            disabled: claimed || !a.ready,
+            isCheckOnly: claimed,
+            actionType: 'achievement',
+            achievementId: a.id,
+            rewardAmount: parseInt(a.reward.replace(/\D/g, ''), 10) || 150
+          };
+        });
+      }
+
+      // tab === 'tasks' (по умолчанию активна средняя кнопка)
+      return [
+        {
+          featured: false,
+          icon: '🎁',
+          title: isEn ? 'Daily Reward' : 'Награда дня',
+          sub: dailyClaimed
+            ? (isEn ? 'Come back tomorrow' : 'завтра')
+            : (isEn ? 'Available today' : 'доступна сегодня'),
+          reward: isEn ? '+120 coins' : '+120 монет',
+          actionLabel: dailyClaimed ? '✓' : (isEn ? 'Claim' : 'Забрать'),
+          disabled: dailyClaimed,
+          isCheckOnly: dailyClaimed,
+          actionType: 'daily',
+          rewardAmount: 120
+        },
+        {
+          featured: true,
+          icon: '💎',
+          title: isEn ? 'Beta Crystal Drop' : 'Легендарка за бету',
+          sub: isEn ? 'Early miner crystal bonus' : 'Бонус раннего искателя кристаллов',
+          reward: isEn ? '+850 coins' : '+850 монет',
+          actionLabel: state.claimedQuests.includes('beta_drop') ? '✓' : (isEn ? 'Claim' : 'Забрать'),
+          disabled: state.claimedQuests.includes('beta_drop'),
+          isCheckOnly: state.claimedQuests.includes('beta_drop'),
+          actionType: 'quest',
+          questId: 'beta_drop',
+          rewardAmount: 850
+        },
+        {
+          featured: false,
+          icon: '⚡',
+          title: isEn ? 'Forge Strike Boost' : 'Удар по жиле',
+          sub: isEn ? 'Collect extra ore from the mine' : 'Собери дополнительную руду с жилы',
+          reward: isEn ? '+150 coins' : '+150 монет',
+          actionLabel: state.claimedQuests.includes('mine_strike') ? '✓' : (isEn ? 'Claim' : 'Забрать'),
+          disabled: state.claimedQuests.includes('mine_strike'),
+          isCheckOnly: state.claimedQuests.includes('mine_strike'),
+          actionType: 'quest',
+          questId: 'mine_strike',
+          rewardAmount: 150
+        },
+        {
+          featured: false,
+          icon: '📣',
+          title: isEn ? 'Join Crystal Channel' : 'Подпишись на канал',
+          sub: isEn ? 'News & mining updates' : 'Новости и обновления шахты',
+          reward: isEn ? '+200 coins' : '+200 монет',
+          actionLabel: state.claimedQuests.includes('sub_channel') ? '✓' : (isEn ? 'Claim' : 'Забрать'),
+          disabled: state.claimedQuests.includes('sub_channel'),
+          isCheckOnly: state.claimedQuests.includes('sub_channel'),
+          actionType: 'quest',
+          questId: 'sub_channel',
+          rewardAmount: 200
+        },
+        {
+          featured: false,
+          icon: '⚒️',
+          title: isEn ? 'Visit the Forge' : 'Загляни в Кузницу',
+          sub: isEn ? 'Check your hammer & 10h mining speed' : 'Проверь молот и скорость за 10 ч',
+          reward: isEn ? '+100 coins' : '+100 монет',
+          actionLabel: state.claimedQuests.includes('visit_forge') ? '✓' : (isEn ? 'Claim' : 'Забрать'),
+          disabled: state.claimedQuests.includes('visit_forge'),
+          isCheckOnly: state.claimedQuests.includes('visit_forge'),
+          actionType: 'quest',
+          questId: 'visit_forge',
+          rewardAmount: 100
+        }
+      ];
+    }
+
+    function renderStand(isEn) {
+      const activeTab = state.standTab || 'tasks';
+
+      const tabFriendsEl = document.getElementById('stand-tab-friends');
+      const tabTasksEl = document.getElementById('stand-tab-tasks');
+      const tabAchEl = document.getElementById('stand-tab-achievements');
+
+      tabFriendsEl.textContent = isEn ? 'Friends' : 'Друзья';
+      tabTasksEl.textContent = isEn ? 'Tasks' : 'Задания';
+      tabAchEl.textContent = isEn ? 'Awards' : 'Достижения';
+
+      [
+        { el: tabFriendsEl, key: 'friends' },
+        { el: tabTasksEl, key: 'tasks' },
+        { el: tabAchEl, key: 'achievements' }
+      ].forEach(({ el, key }) => {
+        const isCurrent = activeTab === key;
+        el.classList.toggle('active', isCurrent);
+        el.setAttribute('aria-selected', String(isCurrent));
+      });
+
+      const listEl = document.getElementById('tasks-scroll-list');
+      const items = getStandItems(activeTab, isEn);
+
+      listEl.innerHTML = items.map((item, idx) => {
+        const rightContent = item.isCheckOnly
+          ? `<span class="quest-check">✓</span>`
+          : `<button type="button" class="quest-action-btn" data-item-index="${idx}" ${item.disabled ? 'disabled' : ''}>${item.actionLabel}</button>`;
+
+        return `
+          <div class="quest-plank ${item.featured ? 'featured' : ''}">
+            <div class="quest-plank-left">
+              <div class="quest-icon-box">${item.icon}</div>
+              <div class="quest-text-col">
+                <div class="quest-title">${item.title}</div>
+                <div class="quest-sub">${item.sub}</div>
+                <div class="quest-reward"><span class="coin-dot" style="width:11px;height:11px;"></span>${item.reward}</div>
+              </div>
+            </div>
+            ${rightContent}
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.quest-action-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.itemIndex);
+          const item = items[idx];
+          if (!item || item.disabled) return;
+
+          if (item.actionType === 'share_invite') {
+            state.invitedCount = (state.invitedCount || 0) + 1;
+            const shareText = isEn
+              ? 'Join Crystal App and mine coins with me!'
+              : 'Залетай в Crystal App и добывай монеты вместе со мной!';
+            if (tg && typeof tg.openTelegramLink === 'function') {
+              tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent('https://t.me')}&text=${encodeURIComponent(shareText)}`);
+            }
+            saveState();
+            render();
+            if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+            return;
+          }
+
+          if (item.actionType === 'claim_invite') {
+            state.claimedInviteBonus = true;
+            state.coins += 150;
+            saveState();
+            render();
+            if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+            return;
+          }
+
+          if (item.actionType === 'daily') {
+            state.lastDailyClaimDay = getTodayKey();
+            state.coins += item.rewardAmount;
+            saveState();
+            render();
+            if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+            return;
+          }
+
+          if (item.actionType === 'quest' && item.questId) {
+            if (!state.claimedQuests.includes(item.questId)) {
+              state.claimedQuests.push(item.questId);
+              state.coins += item.rewardAmount;
+              saveState();
+              render();
+              if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+            }
+            return;
+          }
+
+          if (item.actionType === 'achievement' && item.achievementId) {
+            if (!state.claimedAchievements.includes(item.achievementId)) {
+              state.claimedAchievements.push(item.achievementId);
+              state.coins += item.rewardAmount;
+              saveState();
+              render();
+              if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+            }
+          }
+        });
+      });
+    }
+
     function render() {
       const isEn = state.lang === 'en';
       const now = Date.now();
@@ -1642,7 +2256,7 @@
         : `Улучшить до ур. ${state.storageLevel + 1} (+${stepHoursStr} ч)`;
       storageUpDesc.textContent = isEn
         ? `Capacity: ${formatNum(cap)} → ${formatNum(nextCap)} coins (${hoursStr}h → ${nextHoursStr}h)`
-        : `Вместимость: ${formatNum(cap)} → ${formatNum(nextCap)} монет (${hoursStr} ч → ${nextHoursStr} ч)`;
+        : `Вместимость: ${formatNum(cap)} → ${formatNum(nextCap)} монет (сейчас ${hoursStr} ч → ${nextHoursStr} ч)`;
       storageUpBtn.style.display = 'block';
       storageUpBtn.disabled = state.coins < storageCost;
       storageUpBtn.textContent = isEn
@@ -1652,12 +2266,27 @@
       document.getElementById('storage-coins-line').textContent = isEn
         ? `Coins: ${formatNum(state.coins)}`
         : `Монеты: ${formatNum(state.coins)}`;
+
+      renderStand(isEn);
     }
 
     setInterval(() => {
       processTimersAndProgress();
       render();
     }, 1000);
+
+    document.querySelectorAll('.stand-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        if (!tab) return;
+        state.standTab = tab;
+        saveState();
+        render();
+        const scrollEl = document.getElementById('tasks-scroll-list');
+        if (scrollEl) scrollEl.scrollTop = 0;
+        if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+      });
+    });
 
     document.getElementById('forge-upgrade-btn').addEventListener('click', () => {
       if (state.hammerLevel >= MAX_HAMMER_LEVEL) return;
