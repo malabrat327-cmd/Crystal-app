@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>База • Задания • Блог</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #0d1117;
+      color: #f3f6fa;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      background: #12171f;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .viewport {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .screen {
+      display: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .media-full {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      background: #0d1117;
+    }
+
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(15, 20, 28, 0.96);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      z-index: 20;
+    }
+
+    .nav-btn {
+      padding: 12px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      background: #1b2330;
+      color: #c9d4e3;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-btn.active {
+      background: #2b6cb0;
+      border-color: #63b3ed;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <main class="viewport">
+      <!-- Экран 1: База (видео с медведем и кристаллом) -->
+      <section id="screen-base" class="screen active" aria-label="База">
+        <video
+          id="base-video"
+          class="media-full"
+          src="./bear-strike.mp4"
+          autoplay
+          loop
+          muted
+          playsinline
+        ></video>
+      </section>
+
+      <!-- Экран 2: Задания -->
+      <section id="screen-tasks" class="screen" aria-label="Задания">
+        <img
+          class="media-full"
+          src="./tasks-bg.jpg"
+          alt="Задания"
+        />
+      </section>
+
+      <!-- Экран 3: Блог -->
+      <section id="screen-blog" class="screen" aria-label="Блог">
+        <img
+          class="media-full"
+          src="./blog-bg.jpg"
+          alt="Блог"
+        />
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Нижняя навигация">
+      <button type="button" class="nav-btn active" data-target="screen-base">База</button>
+      <button type="button" class="nav-btn" data-target="screen-tasks">Задания</button>
+      <button type="button" class="nav-btn" data-target="screen-blog">Блог</button>
+    </nav>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const buttons = document.querySelectorAll('.nav-btn');
+    const screens = document.querySelectorAll('.screen');
+    const baseVideo = document.getElementById('base-video');
+
+    function switchScreen(targetId) {
+      screens.forEach((screen) => {
+        screen.classList.toggle('active', screen.id === targetId);
+      });
+
+      buttons.forEach((btn) => {
+        const isCurrent = btn.dataset.target === targetId;
+        btn.classList.toggle('active', isCurrent);
+      });
+
+      if (targetId === 'screen-base' && baseVideo) {
+        baseVideo.play().catch(() => {});
+      }
+
+      if (tg && tg.HapticFeedback) {
+        tg.HapticFeedback.selectionChanged();
+      }
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        switchScreen(btn.dataset.target);
+      });
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (baseVideo) {
+        baseVideo.play().catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>
