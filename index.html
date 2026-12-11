@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>База • Задания • Блог</title>
+  <title>Crystal App • База • Задания • Блог</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * {
@@ -20,6 +20,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow: hidden;
       -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
     .app {
@@ -60,23 +61,366 @@
       background: #090d0a;
     }
 
-    /* Нижняя панель в стиле досок, металла и кристаллов */
+    /* Верхние таблички: Монеты, RU/EN, Хешрейт */
+    .top-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(16, 13, 10, 0.86);
+      border: 1px solid rgba(255, 204, 92, 0.35);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff3d1;
+      backdrop-filter: blur(6px);
+    }
+
+    .coin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff394, #f5b719 70%, #b37400);
+      box-shadow: 0 0 8px rgba(245, 183, 25, 0.6);
+      flex-shrink: 0;
+    }
+
+    .hud-q {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      color: #d6c9b4;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lang-pill {
+      pointer-events: auto;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(16, 13, 10, 0.86);
+      border: 1px solid rgba(150, 255, 59, 0.35);
+      color: #e6ffcf;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Кнопка открытия Кузницы на главном экране */
+    .forge-trigger {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 2px solid rgba(255, 179, 64, 0.55);
+      background: linear-gradient(180deg, rgba(43, 28, 17, 0.94) 0%, rgba(22, 14, 9, 0.96) 100%);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 215, 140, 0.25);
+      color: #fff2d6;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .forge-trigger:active {
+      transform: scale(0.98);
+    }
+
+    .forge-trigger-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .forge-icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: radial-gradient(circle at 30% 30%, #ff9d3b, #b84209);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 0 12px rgba(255, 130, 30, 0.45);
+    }
+
+    .forge-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .forge-sub {
+      font-size: 12px;
+      color: #d6c2a5;
+      margin-top: 2px;
+    }
+
+    .forge-badge {
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #ffcf54, #d98212);
+      color: #1c1104;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    /* Всплывающее окно Кузницы в стиле 2-го скриншота */
+    .forge-modal-backdrop {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 4, 3, 0.72);
+      z-index: 30;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .forge-modal-backdrop.open {
+      display: flex;
+    }
+
+    .forge-sheet {
+      width: 100%;
+      max-height: 86%;
+      overflow-y: auto;
+      border-radius: 22px 22px 0 0;
+      background: linear-gradient(180deg, #241b14 0%, #15100c 100%);
+      border-top: 2px solid #5e442c;
+      padding: 16px 14px 20px;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.85);
+    }
+
+    .forge-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .forge-header-main {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .forge-building-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 35% 25%, #ff9e44, #6e2b0d 75%);
+      border: 1px solid rgba(255, 190, 100, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+
+    .forge-h2 {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff6e5;
+    }
+
+    .forge-desc {
+      font-size: 12px;
+      color: #cbbba6;
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    .forge-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e6dac8;
+      font-size: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .tool-card {
+      background: rgba(38, 29, 21, 0.78);
+      border: 1px solid rgba(255, 200, 120, 0.16);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .tool-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tool-emoji {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 210, 140, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .tool-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff3dc;
+    }
+
+    .tool-meta {
+      font-size: 12px;
+      color: #d4c3aa;
+      margin-top: 2px;
+    }
+
+    .progress-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ffcf48, #ff8c1a);
+      transition: width 0.2s ease;
+    }
+
+    .next-milestone {
+      font-size: 11px;
+      color: #b7a68f;
+    }
+
+    .upgrade-box {
+      background: rgba(38, 29, 21, 0.78);
+      border: 1px solid rgba(255, 200, 120, 0.16);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .upgrade-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff3dc;
+    }
+
+    .upgrade-gain {
+      font-size: 12px;
+      color: #d6c3a7;
+      margin-top: 3px;
+      margin-bottom: 10px;
+    }
+
+    .forge-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #ffd859 0%, #e59319 100%);
+      color: #1b1104;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(229, 147, 25, 0.35);
+    }
+
+    .forge-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .milestones-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .milestone-slot {
+      padding: 7px 4px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      text-align: center;
+      font-size: 11px;
+      color: #9e8f7b;
+    }
+
+    .milestone-slot.unlocked {
+      border-color: rgba(255, 204, 72, 0.65);
+      color: #ffe7a3;
+      background: rgba(255, 180, 40, 0.12);
+    }
+
+    .milestone-slot span {
+      display: block;
+      font-size: 17px;
+      margin-bottom: 2px;
+    }
+
+    .forge-footer-note {
+      font-size: 12px;
+      color: #cbbba6;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .forge-footer-coins {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffd86b;
+      text-align: center;
+    }
+
+    /* Нижняя панель с зелёной жижей */
     .bottom-nav {
       position: relative;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
-      background:
-        linear-gradient(180deg, #271e17 0%, #17120e 55%, #100d0b 100%);
+      background: linear-gradient(180deg, #271e17 0%, #17120e 55%, #100d0b 100%);
       border-top: 2px solid #4a3728;
-      box-shadow:
-        0 -6px 20px rgba(0, 0, 0, 0.75),
-        inset 0 1px 0 rgba(149, 255, 56, 0.22);
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(149, 255, 56, 0.22);
       z-index: 20;
     }
 
-    /* Тонкий слой зелёной жижи поверх верхнего края панели */
     .bottom-nav::before {
       content: "";
       position: absolute;
@@ -100,8 +444,7 @@
       padding: 12px 6px;
       border: 2px solid #4a3829;
       border-radius: 12px;
-      background:
-        linear-gradient(180deg, #3a2b20 0%, #241a13 62%, #19120d 100%);
+      background: linear-gradient(180deg, #3a2b20 0%, #241a13 62%, #19120d 100%);
       color: #d7cbbd;
       font-size: 14px;
       font-weight: 800;
@@ -116,21 +459,6 @@
       transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
     }
 
-    /* Заклёпки по углам кнопки */
-    .nav-btn::before {
-      content: "";
-      position: absolute;
-      top: 5px;
-      left: 6px;
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: #8c735b;
-      box-shadow: calc(100% + 0px) 0 0 #8c735b;
-      opacity: 0.65;
-    }
-
-    /* Капля и потёк зелёной жижи на каждой кнопке */
     .nav-btn::after {
       content: "";
       position: absolute;
@@ -152,34 +480,37 @@
 
     .nav-btn.active {
       border-color: #96ff3b;
-      background:
-        linear-gradient(180deg, #2b4719 0%, #1b3010 58%, #12210a 100%);
+      background: linear-gradient(180deg, #2b4719 0%, #1b3010 58%, #12210a 100%);
       color: #e9ffcf;
-      text-shadow:
-        0 0 8px rgba(150, 255, 59, 0.55),
-        0 2px 2px rgba(0, 0, 0, 0.95);
+      text-shadow: 0 0 8px rgba(150, 255, 59, 0.55), 0 2px 2px rgba(0, 0, 0, 0.95);
       box-shadow:
         inset 0 1px 0 rgba(196, 255, 128, 0.35),
         inset 0 -3px 0 rgba(10, 24, 5, 0.75),
         0 0 14px rgba(124, 242, 29, 0.38),
         0 3px 0 #0b1407;
     }
-
-    .nav-btn.active::after {
-      height: 15px;
-      width: 18px;
-      right: 9px;
-      background:
-        radial-gradient(circle at 35% 28%, rgba(245, 255, 210, 0.95) 0%, transparent 48%),
-        linear-gradient(180deg, #bcff54 0%, #6ce019 72%, #44ad0c 100%);
-      box-shadow: 0 2px 8px rgba(145, 255, 45, 0.75);
-    }
   </style>
 </head>
 <body>
   <div class="app">
+    <header class="top-hud">
+      <div class="hud-pill" id="coins-pill">
+        <span class="coin-dot"></span>
+        <span id="hud-coins">0</span>
+        <span class="hud-q">?</span>
+      </div>
+
+      <button type="button" class="lang-pill" id="lang-toggle">🌐 RU</button>
+
+      <div class="hud-pill" id="hash-pill">
+        <span>⚒</span>
+        <span id="hud-hash">1.5 H</span>
+        <span class="hud-q">?</span>
+      </div>
+    </header>
+
     <main class="viewport">
-      <!-- Экран 1: База (видео с медведем и кристаллом) -->
+      <!-- Экран 1: База -->
       <section id="screen-base" class="screen active" aria-label="База">
         <video
           id="base-video"
@@ -190,26 +521,72 @@
           muted
           playsinline
         ></video>
+
+        <button type="button" class="forge-trigger" id="open-forge-btn">
+          <div class="forge-trigger-left">
+            <div class="forge-icon-box">🔨</div>
+            <div>
+              <div class="forge-title" id="trigger-title">Кузница</div>
+              <div class="forge-sub" id="trigger-sub">Ур. 1 • Улучшай молот для роста хешрейта</div>
+            </div>
+          </div>
+          <div class="forge-badge" id="trigger-badge">Ур. 1</div>
+        </button>
       </section>
 
       <!-- Экран 2: Задания -->
       <section id="screen-tasks" class="screen" aria-label="Задания">
-        <img
-          class="media-full"
-          src="./tasks-bg.jpg"
-          alt="Задания"
-        />
+        <img class="media-full" src="./tasks-bg.jpg" alt="Задания" />
       </section>
 
       <!-- Экран 3: Блог -->
       <section id="screen-blog" class="screen" aria-label="Блог">
-        <img
-          class="media-full"
-          src="./blog-bg.jpg"
-          alt="Блог"
-        />
+        <img class="media-full" src="./blog-bg.jpg" alt="Блог" />
       </section>
     </main>
+
+    <!-- Модальная вкладка Кузницы -->
+    <div class="forge-modal-backdrop" id="forge-modal" role="dialog" aria-modal="true" aria-labelledby="forge-title">
+      <div class="forge-sheet">
+        <div class="forge-header">
+          <div class="forge-header-main">
+            <div class="forge-building-thumb">🏠</div>
+            <div>
+              <h2 class="forge-h2" id="forge-title">Кузница</h2>
+              <p class="forge-desc" id="forge-desc">Улучшай инструмент медведя — больше хешрейт и добыча</p>
+            </div>
+          </div>
+          <button type="button" class="forge-close" id="close-forge-btn" aria-label="Закрыть">✕</button>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-top">
+            <div class="tool-emoji" id="current-tool-emoji">🔨</div>
+            <div>
+              <div class="tool-name" id="current-tool-name">Деревянный молот</div>
+              <div class="tool-meta" id="current-tool-meta">Уровень 1 из 120 · 1.5 H</div>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="milestone-progress"></div>
+          </div>
+          <div class="next-milestone" id="next-milestone-text">До «Железный молот» — ур. 20</div>
+        </div>
+
+        <div class="upgrade-box">
+          <div class="upgrade-title" id="upgrade-title">Улучшить до ур. 2</div>
+          <div class="upgrade-gain" id="upgrade-gain">1.5 → 3.0 H · ковка 5 сек</div>
+          <button type="button" class="forge-btn" id="forge-upgrade-btn">Ковать за 100</button>
+        </div>
+
+        <div class="milestones-row" id="milestones-row"></div>
+
+        <p class="forge-footer-note" id="forge-footer-note">
+          ✦ Хешрейт ускоряет добычу монет и пригодится для будущих наград игры
+        </p>
+        <div class="forge-footer-coins" id="forge-coins-line">Монеты: 0</div>
+      </div>
+    </div>
 
     <nav class="bottom-nav" aria-label="Нижняя навигация">
       <button type="button" class="nav-btn active" data-target="screen-base">База</button>
@@ -225,6 +602,199 @@
       tg.expand();
     }
 
+    const STORAGE_KEY = 'crystal_app_forge_v1';
+    const MAX_LEVEL = 120;
+
+    const MILESTONES = [
+      { level: 1, icon: '🔨', ru: 'Деревянный молот', en: 'Wooden Hammer' },
+      { level: 20, icon: '⚒️', ru: 'Железный молот', en: 'Iron Hammer' },
+      { level: 40, icon: '⛏️', ru: 'Отбойный молот', en: 'Jackhammer' },
+      { level: 60, icon: '🔩', ru: 'Бур-тренога', en: 'Drill Rig' },
+      { level: 80, icon: '⚙️', ru: 'Горный бур', en: 'Mining Drill' },
+      { level: 100, icon: '🚜', ru: 'Экскаватор-молот', en: 'Excavator Hammer' }
+    ];
+
+    const defaultState = {
+      coins: 250,
+      level: 1,
+      lang: 'ru',
+      lastTick: Date.now()
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultState };
+        return { ...defaultState, ...JSON.parse(raw) };
+      } catch {
+        return { ...defaultState };
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      state.lastTick = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function getHashrate(level) {
+      // Базовый хешрейт растёт с каждым уровнем и получает бонус на ступенях инструментов
+      const milestoneBonus = MILESTONES.filter(m => level >= m.level).length * 1.2;
+      return Number((1.5 + (level - 1) * 1.45 + milestoneBonus).toFixed(1));
+    }
+
+    function getUpgradeCost(level) {
+      return Math.round(100 * Math.pow(1.13, level - 1));
+    }
+
+    function getCraftSeconds(level) {
+      return Math.min(30, 3 + Math.floor(level * 0.2));
+    }
+
+    function getCurrentMilestone(level) {
+      let current = MILESTONES[0];
+      for (const m of MILESTONES) {
+        if (level >= m.level) current = m;
+      }
+      return current;
+    }
+
+    function getNextMilestone(level) {
+      return MILESTONES.find(m => level < m.level) || null;
+    }
+
+    function formatNum(n) {
+      return Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    }
+
+    function render() {
+      const isEn = state.lang === 'en';
+      const currentH = getHashrate(state.level);
+      const nextH = getHashrate(Math.min(MAX_LEVEL, state.level + 1));
+      const cost = getUpgradeCost(state.level);
+      const craftSec = getCraftSeconds(state.level);
+      const currentTool = getCurrentMilestone(state.level);
+      const nextTool = getNextMilestone(state.level);
+
+      document.getElementById('hud-coins').textContent = formatNum(state.coins);
+      document.getElementById('hud-hash').textContent = `${currentH} H`;
+      document.getElementById('lang-toggle').textContent = isEn ? '🌐 EN' : '🌐 RU';
+
+      document.getElementById('trigger-title').textContent = isEn ? 'Forge' : 'Кузница';
+      document.getElementById('trigger-sub').textContent = isEn
+        ? `Lv. ${state.level} • Upgrade hammer for more hashrate`
+        : `Ур. ${state.level} • Улучшай молот для роста хешрейта`;
+      document.getElementById('trigger-badge').textContent = isEn ? `LV. ${state.level}` : `УР. ${state.level}`;
+
+      document.getElementById('forge-title').textContent = isEn ? 'Forge' : 'Кузница';
+      document.getElementById('forge-desc').textContent = isEn
+        ? 'Upgrade the bear’s tool — higher hashrate and mining output'
+        : 'Улучшай инструмент медведя — больше хешрейт и добыча';
+
+      document.getElementById('current-tool-emoji').textContent = currentTool.icon;
+      document.getElementById('current-tool-name').textContent = isEn ? currentTool.en : currentTool.ru;
+      document.getElementById('current-tool-meta').textContent = isEn
+        ? `Level ${state.level} of ${MAX_LEVEL} · ${currentH} H`
+        : `Уровень ${state.level} из ${MAX_LEVEL} · ${currentH} H`;
+
+      const progressEl = document.getElementById('milestone-progress');
+      const milestoneTextEl = document.getElementById('next-milestone-text');
+      if (nextTool) {
+        const span = nextTool.level - currentTool.level;
+        const done = state.level - currentTool.level;
+        progressEl.style.width = `${Math.max(8, Math.min(100, Math.round((done / span) * 100)))}%`;
+        const nextName = isEn ? nextTool.en : nextTool.ru;
+        milestoneTextEl.textContent = isEn
+          ? `Until "${nextName}" — lv. ${nextTool.level}`
+          : `До «${nextName}» — ур. ${nextTool.level}`;
+      } else {
+        progressEl.style.width = '100%';
+        milestoneTextEl.textContent = isEn ? 'Max tool reached' : 'Открыт максимальный инструмент';
+      }
+
+      const btn = document.getElementById('forge-upgrade-btn');
+      if (state.level >= MAX_LEVEL) {
+        document.getElementById('upgrade-title').textContent = isEn ? 'Max level reached' : 'Достигнут макс. уровень';
+        document.getElementById('upgrade-gain').textContent = `${currentH} H`;
+        btn.disabled = true;
+        btn.textContent = isEn ? 'MAX' : 'МАКС.';
+      } else {
+        document.getElementById('upgrade-title').textContent = isEn
+          ? `Upgrade to lv. ${state.level + 1}`
+          : `Улучшить до ур. ${state.level + 1}`;
+        document.getElementById('upgrade-gain').textContent = isEn
+          ? `${currentH} → ${nextH} H · forge ${craftSec}s`
+          : `${currentH} → ${nextH} H · ковка ${craftSec} сек`;
+        btn.disabled = state.coins < cost;
+        btn.textContent = isEn ? `Forge for ${formatNum(cost)}` : `Ковать за ${formatNum(cost)}`;
+      }
+
+      const row = document.getElementById('milestones-row');
+      row.innerHTML = MILESTONES.map((m) => {
+        const unlocked = state.level >= m.level;
+        return `
+          <div class="milestone-slot ${unlocked ? 'unlocked' : ''}">
+            <span>${m.icon}</span>
+            ${m.level}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('forge-footer-note').textContent = isEn
+        ? '✦ Hashrate boosts coin mining and will matter for future game rewards'
+        : '✦ Хешрейт ускоряет добычу монет и пригодится для будущих наград игры';
+      document.getElementById('forge-coins-line').textContent = isEn
+        ? `Coins: ${formatNum(state.coins)}`
+        : `Монеты: ${formatNum(state.coins)}`;
+    }
+
+    // Начисление монет по хешрейту каждую секунду
+    setInterval(() => {
+      const ratePerSec = getHashrate(state.level) * 0.4;
+      state.coins += ratePerSec;
+      saveState();
+      render();
+    }, 1000);
+
+    document.getElementById('forge-upgrade-btn').addEventListener('click', () => {
+      if (state.level >= MAX_LEVEL) return;
+      const cost = getUpgradeCost(state.level);
+      if (state.coins < cost) return;
+
+      state.coins -= cost;
+      state.level += 1;
+      saveState();
+      render();
+
+      if (tg && tg.HapticFeedback) {
+        tg.HapticFeedback.notificationOccurred('success');
+      }
+    });
+
+    document.getElementById('lang-toggle').addEventListener('click', () => {
+      state.lang = state.lang === 'ru' ? 'en' : 'ru';
+      saveState();
+      render();
+    });
+
+    const forgeModal = document.getElementById('forge-modal');
+    document.getElementById('open-forge-btn').addEventListener('click', () => {
+      forgeModal.classList.add('open');
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+    });
+
+    document.getElementById('close-forge-btn').addEventListener('click', () => {
+      forgeModal.classList.remove('open');
+    });
+
+    forgeModal.addEventListener('click', (e) => {
+      if (e.target === forgeModal) forgeModal.classList.remove('open');
+    });
+
+    // Нижняя навигация
     const buttons = document.querySelectorAll('.nav-btn');
     const screens = document.querySelectorAll('.screen');
     const baseVideo = document.getElementById('base-video');
@@ -235,8 +805,7 @@
       });
 
       buttons.forEach((btn) => {
-        const isCurrent = btn.dataset.target === targetId;
-        btn.classList.toggle('active', isCurrent);
+        btn.classList.toggle('active', btn.dataset.target === targetId);
       });
 
       if (targetId === 'screen-base' && baseVideo) {
@@ -258,6 +827,7 @@
       if (baseVideo) {
         baseVideo.play().catch(() => {});
       }
+      render();
     });
   </script>
 </body>
