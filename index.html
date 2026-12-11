@@ -655,7 +655,7 @@
       background: linear-gradient(90deg, #ff6b4a, #ffd24c);
     }
 
-    /* Экран Заданий: компактный блок под деревянную табличку, без верхней планки и без рамки за кнопками */
+    /* Экран Заданий: сильно уменьшенный блок под деревянную табличку, без верхней планки и без рамки за кнопками */
     .tasks-scene {
       position: relative;
       width: 100%;
@@ -676,10 +676,10 @@
     .tasks-stand {
       position: relative;
       z-index: 12;
-      width: 68%;
-      max-width: 292px;
-      height: 49%;
-      margin: 118px auto 0;
+      width: 56%;
+      max-width: 224px;
+      height: 36%;
+      margin: 152px auto 0;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -690,8 +690,8 @@
       width: 100%;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-      margin-bottom: 6px;
+      gap: 4px;
+      margin-bottom: 5px;
       background: transparent;
       border: none;
       box-shadow: none;
@@ -701,20 +701,20 @@
     }
 
     .stand-tab-btn {
-      padding: 5px 3px;
-      border-radius: 6px;
-      border: 1.5px solid rgba(232, 178, 112, 0.55);
+      padding: 4px 2px;
+      border-radius: 5px;
+      border: 1.2px solid rgba(232, 178, 112, 0.55);
       background: linear-gradient(180deg, #563016 0%, #2f1809 100%);
       color: #f6e2c6;
-      font-size: 9.8px;
+      font-size: 8.6px;
       font-weight: 900;
-      letter-spacing: 0.1px;
+      letter-spacing: 0;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
       cursor: pointer;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
       transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease, background 0.14s ease;
     }
 
@@ -728,8 +728,8 @@
       color: #fff5d2;
       text-shadow: 0 0 8px rgba(255, 204, 88, 0.65), 0 1px 2px rgba(0, 0, 0, 0.95);
       box-shadow:
-        0 0 10px rgba(255, 196, 72, 0.45),
-        inset 0 0 6px rgba(255, 210, 96, 0.2);
+        0 0 9px rgba(255, 196, 72, 0.45),
+        inset 0 0 5px rgba(255, 210, 96, 0.2);
     }
 
     /* Прокручиваемый список карточек внутри деревянной таблички */
@@ -738,7 +738,7 @@
       flex: 1;
       width: 100%;
       min-height: 0;
-      padding: 2px 2px 4px;
+      padding: 1px 1px 2px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -753,12 +753,12 @@
       overscroll-behavior: contain;
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      padding: 1px 2px 4px;
+      gap: 4px;
+      padding: 1px 2px 3px;
     }
 
     .tasks-scroll-list::-webkit-scrollbar {
-      width: 3px;
+      width: 2.5px;
     }
 
     .tasks-scroll-list::-webkit-scrollbar-track {
@@ -771,49 +771,49 @@
       border-radius: 999px;
     }
 
-    /* Компактная пергаментная карточка задания/достижения */
+    /* Мини-карточка задания/достижения */
     .quest-plank {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      padding: 5px 7px;
-      border-radius: 7px;
+      gap: 4px;
+      padding: 4px 5px;
+      border-radius: 6px;
       background: linear-gradient(180deg, #fbf1d8 0%, #ebd7ae 100%);
-      border: 1.5px solid #b58952;
+      border: 1.2px solid #b58952;
       box-shadow:
-        0 2px 6px rgba(0, 0, 0, 0.45),
+        0 2px 5px rgba(0, 0, 0, 0.45),
         inset 0 1px 0 rgba(255, 252, 240, 0.85);
       color: #2d1b0d;
       flex-shrink: 0;
     }
 
     .quest-plank.featured {
-      border: 1.5px solid #e6a825;
+      border: 1.2px solid #e6a825;
       background: linear-gradient(180deg, #fff6dc 0%, #f1dca9 100%);
       box-shadow:
-        0 0 8px rgba(255, 198, 64, 0.35),
-        0 2px 6px rgba(0, 0, 0, 0.45);
+        0 0 7px rgba(255, 198, 64, 0.35),
+        0 2px 5px rgba(0, 0, 0, 0.45);
     }
 
     .quest-plank-left {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       min-width: 0;
       flex: 1;
     }
 
     .quest-icon-box {
-      width: 26px;
-      height: 26px;
-      border-radius: 6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
       background: linear-gradient(180deg, #5d3b22 0%, #341e0f 100%);
       border: 1px solid #c99642;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
+      font-size: 11px;
       flex-shrink: 0;
     }
 
@@ -823,42 +823,49 @@
     }
 
     .quest-title {
-      font-size: 10.8px;
+      font-size: 9.4px;
       font-weight: 900;
       color: #28170a;
-      line-height: 1.12;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .quest-sub {
-      font-size: 9px;
+      font-size: 7.8px;
       font-weight: 700;
       color: #5c3e24;
       margin-top: 1px;
-      line-height: 1.15;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .quest-reward {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      margin-top: 1.5px;
-      font-size: 9px;
+      gap: 2.5px;
+      margin-top: 1px;
+      font-size: 8px;
       font-weight: 800;
       color: #8a5200;
+      white-space: nowrap;
     }
 
     .quest-action-btn {
-      padding: 4px 7px;
-      border-radius: 6px;
+      padding: 3px 5px;
+      border-radius: 5px;
       border: 1px solid #8a5612;
       background: linear-gradient(180deg, #ffd859 0%, #df8d16 100%);
       color: #211204;
-      font-size: 9.2px;
+      font-size: 8px;
       font-weight: 900;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
     }
 
     .quest-action-btn:disabled {
@@ -870,7 +877,7 @@
     }
 
     .quest-check {
-      font-size: 13px;
+      font-size: 11px;
       font-weight: 900;
       color: #5a4326;
       padding: 0 2px;
@@ -1485,7 +1492,7 @@
       tg.expand();
     }
 
-    const STORAGE_KEY = 'crystal_app_state_v10';
+    const STORAGE_KEY = 'crystal_app_state_v11';
     const MAX_HAMMER_LEVEL = 120;
 
     // Базовое время склада на 1 уровне кузницы: 10 часов
@@ -1941,7 +1948,7 @@
 
       tabFriendsEl.textContent = isEn ? 'Friends' : 'Друзья';
       tabTasksEl.textContent = isEn ? 'Tasks' : 'Задания';
-      tabAchEl.textContent = isEn ? 'Awards' : 'Достижения';
+      tabAchEl.textContent = isEn ? 'Awards' : 'Награды';
 
       [
         { el: tabFriendsEl, key: 'friends' },
@@ -1968,7 +1975,7 @@
               <div class="quest-text-col">
                 <div class="quest-title">${item.title}</div>
                 <div class="quest-sub">${item.sub}</div>
-                <div class="quest-reward"><span class="coin-dot" style="width:9px;height:9px;"></span>${item.reward}</div>
+                <div class="quest-reward"><span class="coin-dot" style="width:7px;height:7px;"></span>${item.reward}</div>
               </div>
             </div>
             ${rightContent}
