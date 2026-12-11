@@ -1057,7 +1057,7 @@
         <div class="milestones-row" id="milestones-row"></div>
 
         <p class="sheet-footer-note" id="forge-footer-note">
-          ✦ Уровень кузницы определяет скорость добычи монет и открывает улучшение склада
+          ✦ Ур. 1–10: +20 за 10 ч · Ур. 11–120: +50 за 10 ч · Время склада −2 ч за ур. кузницы
         </p>
         <div class="sheet-footer-coins" id="forge-coins-line">Монеты: 0</div>
       </div>
@@ -1095,9 +1095,9 @@
         </div>
 
         <div class="card-box">
-          <div class="upgrade-title" id="storage-upgrade-title">Улучшить до ур. 2</div>
+          <div class="upgrade-title" id="storage-upgrade-title">Улучшить до ур. 2 (+0,5 ч)</div>
           <div class="upgrade-gain" id="storage-upgrade-desc">
-            Вместимость: 300 → 366 монет
+            Вместимость: 300 → 315 монет (сейчас 10,0 ч)
           </div>
           <button type="button" class="gold-btn" id="upgrade-storage-btn">Улучшить за 140</button>
         </div>
@@ -1120,13 +1120,20 @@
       tg.expand();
     }
 
-    const STORAGE_KEY = 'crystal_app_state_v5';
+    const STORAGE_KEY = 'crystal_app_state_v6';
     const MAX_HAMMER_LEVEL = 120;
-    const MAX_STORAGE_HOURS = 10;
 
-    // Начальная вместимость склада: 300 монет
-    const BASE_STORAGE_CAPACITY = 300;
-    const STORAGE_CAPACITY_GROWTH = 1.22;
+    // Базовое время склада на 1 уровне кузницы: 10 часов
+    const BASE_STORAGE_HOURS = 10;
+    // За каждый уровень кузницы время вместимости уменьшается на 2 часа
+    const FORGE_TIME_REDUCTION_HOURS = 2;
+    // Минимальное время хранения, чтобы вместимость не падала в 0
+    const MIN_STORAGE_HOURS = 0.5;
+    // Каждое улучшение склада добавляет +0.5 часа (полчаса)
+    const STORAGE_UPGRADE_STEP_HOURS = 0.5;
+    // Цена улучшения склада: старт 140, каждое улучшение +100 монет
+    const BASE_STORAGE_UPGRADE_COST = 140;
+    const STORAGE_UPGRADE_COST_STEP = 100;
 
     const MILESTONES = [
       { level: 1, icon: '🔨', ru: 'Деревянный молот', en: 'Wooden Hammer' },
@@ -1215,8 +1222,7 @@
       return Number((1.5 + (level - 1) * 1.45 + milestoneBonus).toFixed(1));
     }
 
-    // Сколько монет добывается за 10 часов в зависимости от уровня кузницы:
-    // ур. 1 = 300, ур. 2 = 320 ... до ур. 10 (+20 за уровень), ур. 11..120 (+50 за уровень)
+    // ур. 1 = 300 за 10ч, ур. 2..10 = +20 за 10ч, ур. 11..120 = +50 за 10ч
     function getCoinsPerTenHours(hammerLevel) {
       const lvl = Math.max(1, Math.min(MAX_HAMMER_LEVEL, hammerLevel));
       let totalFor10h = 300;
@@ -1224,8 +1230,8 @@
       if (lvl <= 10) {
         totalFor10h += (lvl - 1) * 20;
       } else {
-        totalFor10h += 9 * 20; // уровни 2..10 дают +180 (итого 480 на 10 уровне)
-        totalFor10h += (lvl - 10) * 50; // уровни 11..120 дают по +50
+        totalFor10h += 9 * 20;
+        totalFor10h += (lvl - 10) * 50;
       }
 
       return totalFor10h;
@@ -1287,12 +1293,27 @@
       return isEn ? `${s}s` : `${s} сек`;
     }
 
-    function getStorageCapacity(storageLevel) {
-      return Math.round(BASE_STORAGE_CAPACITY * Math.pow(STORAGE_CAPACITY_GROWTH, storageLevel - 1));
+    // Время вместимости склада в часах:
+    // уменьшается на 2ч за каждый уровень кузницы выше 1, но увеличивается на +0.5ч за каждый уровень улучшения склада
+    function getStorageHours(hammerLevel, storageLevel) {
+      const baseHours = Math.max(
+        MIN_STORAGE_HOURS,
+        BASE_STORAGE_HOURS - (hammerLevel - 1) * FORGE_TIME_REDUCTION_HOURS
+      );
+      const upgradeBonusHours = Math.max(0, storageLevel - 1) * STORAGE_UPGRADE_STEP_HOURS;
+      return Number((baseHours + upgradeBonusHours).toFixed(2));
     }
 
+    function getStorageCapacity(hammerLevel, storageLevel) {
+      const hours = getStorageHours(hammerLevel, storageLevel);
+      const ratePerHour = getCoinsPerHour(hammerLevel);
+      return Math.max(1, Math.round(hours * ratePerHour));
+    }
+
+    // Каждое улучшение склада стоит +100 монет к предыдущему
     function getStorageUpgradeCost(storageLevel) {
-      return Math.round(140 * Math.pow(1.24, storageLevel - 1));
+      const upgradesDone = Math.max(0, storageLevel - 1);
+      return BASE_STORAGE_UPGRADE_COST + upgradesDone * STORAGE_UPGRADE_COST_STEP;
     }
 
     function getCurrentMilestone(level) {
@@ -1337,10 +1358,14 @@
         }
       }
 
-      const elapsedSec = Math.max(0, Math.min(MAX_STORAGE_HOURS * 3600, (now - (state.lastTick || now)) / 1000));
-      const cap = getStorageCapacity(state.storageLevel);
+      const cap = getStorageCapacity(state.hammerLevel, state.storageLevel);
+      const maxHours = getStorageHours(state.hammerLevel, state.storageLevel);
+      const elapsedSec = Math.max(0, Math.min(maxHours * 3600, (now - (state.lastTick || now)) / 1000));
+
       if (state.storedCoins < cap) {
         state.storedCoins = Math.min(cap, (state.storedCoins || 0) + elapsedSec * getCoinsPerSecond(state.hammerLevel));
+      } else if (state.storedCoins > cap) {
+        state.storedCoins = cap;
       }
 
       saveState();
@@ -1370,12 +1395,17 @@
       const currentTool = getCurrentMilestone(state.hammerLevel);
       const nextTool = getNextMilestone(state.hammerLevel);
 
-      const cap = getStorageCapacity(state.storageLevel);
-      const nextCap = getStorageCapacity(state.storageLevel + 1);
+      const hoursCapacity = getStorageHours(state.hammerLevel, state.storageLevel);
+      const nextHoursCapacity = getStorageHours(state.hammerLevel, state.storageLevel + 1);
+      const cap = getStorageCapacity(state.hammerLevel, state.storageLevel);
+      const nextCap = getStorageCapacity(state.hammerLevel, state.storageLevel + 1);
       const storageCost = getStorageUpgradeCost(state.storageLevel);
       const ratePerSec = getCoinsPerSecond(state.hammerLevel);
-      const hoursCapacity = cap / currentRateHour;
+
       const hoursStr = hoursCapacity.toFixed(1).replace('.', isEn ? '.' : ',');
+      const nextHoursStr = nextHoursCapacity.toFixed(1).replace('.', isEn ? '.' : ',');
+      const stepHoursStr = STORAGE_UPGRADE_STEP_HOURS.toFixed(1).replace('.', isEn ? '.' : ',');
+
       const storagePct = Math.min(100, Math.round((state.storedCoins / cap) * 100));
       const remainingCoins = Math.max(0, cap - state.storedCoins);
       const secToFull = ratePerSec > 0 ? remainingCoins / ratePerSec : 0;
@@ -1398,8 +1428,8 @@
 
       document.getElementById('forge-title').textContent = isEn ? 'Forge' : 'Кузница';
       document.getElementById('forge-desc').textContent = isEn
-        ? 'Forge level sets your 10h coin mining rate and hashrate'
-        : 'Уровень кузницы напрямую задаёт скорость добычи за 10 ч и хешрейт';
+        ? 'Sets 10h coin mining rate and reduces base storage fill time by 2h per level'
+        : 'Задаёт скорость добычи за 10 ч и снижает базовое время склада на 2 ч за уровень';
 
       document.getElementById('current-tool-emoji').textContent = currentTool.icon;
       document.getElementById('current-tool-name').textContent = isEn ? currentTool.en : currentTool.ru;
@@ -1462,8 +1492,8 @@
       }).join('');
 
       document.getElementById('forge-footer-note').textContent = isEn
-        ? '✦ Lv. 1–10: +20/10h per lv · Lv. 11–120: +50/10h per lv'
-        : '✦ Ур. 1–10: +20 за 10 ч за ур. · Ур. 11–120: +50 за 10 ч за ур.';
+        ? '✦ Lv. 1–10: +20/10h · Lv. 11–120: +50/10h · Storage time −2h/lv'
+        : '✦ Ур. 1–10: +20 за 10 ч · Ур. 11–120: +50 за 10 ч · Время склада −2 ч за ур.';
       document.getElementById('forge-coins-line').textContent = isEn
         ? `Coins: ${formatNum(state.coins)}`
         : `Монеты: ${formatNum(state.coins)}`;
@@ -1499,25 +1529,17 @@
       const storageUpDesc = document.getElementById('storage-upgrade-desc');
       const storageUpBtn = document.getElementById('upgrade-storage-btn');
 
-      if (hoursCapacity >= MAX_STORAGE_HOURS) {
-        storageUpTitle.textContent = isEn ? 'Storage is large enough' : 'Склад достаточно большой';
-        storageUpDesc.textContent = isEn
-          ? `Holds ${hoursStr}h of loot — storage cannot exceed ${MAX_STORAGE_HOURS}h. Upgrade unlocks when forge level grows.`
-          : `Вмещает ${hoursStr} ч добычи — склад не может быть больше ${MAX_STORAGE_HOURS} ч. Улучшение откроется, когда вырастет уровень кузницы.`;
-        storageUpBtn.style.display = 'none';
-      } else {
-        storageUpTitle.textContent = isEn
-          ? `Upgrade to lv. ${state.storageLevel + 1}`
-          : `Улучшить до ур. ${state.storageLevel + 1}`;
-        storageUpDesc.textContent = isEn
-          ? `Capacity: ${formatNum(cap)} → ${formatNum(nextCap)} coins (${hoursStr}h)`
-          : `Вместимость: ${formatNum(cap)} → ${formatNum(nextCap)} монет (сейчас ${hoursStr} ч)`;
-        storageUpBtn.style.display = 'block';
-        storageUpBtn.disabled = state.coins < storageCost;
-        storageUpBtn.textContent = isEn
-          ? `Upgrade for ${formatNum(storageCost)}`
-          : `Улучшить за ${formatNum(storageCost)}`;
-      }
+      storageUpTitle.textContent = isEn
+        ? `Upgrade to lv. ${state.storageLevel + 1} (+${stepHoursStr}h)`
+        : `Улучшить до ур. ${state.storageLevel + 1} (+${stepHoursStr} ч)`;
+      storageUpDesc.textContent = isEn
+        ? `Capacity: ${formatNum(cap)} → ${formatNum(nextCap)} coins (${hoursStr}h → ${nextHoursStr}h)`
+        : `Вместимость: ${formatNum(cap)} → ${formatNum(nextCap)} монет (${hoursStr} ч → ${nextHoursStr} ч)`;
+      storageUpBtn.style.display = 'block';
+      storageUpBtn.disabled = state.coins < storageCost;
+      storageUpBtn.textContent = isEn
+        ? `Upgrade for ${formatNum(storageCost)}`
+        : `Улучшить за ${formatNum(storageCost)}`;
 
       document.getElementById('storage-coins-line').textContent = isEn
         ? `Coins: ${formatNum(state.coins)}`
@@ -1556,10 +1578,6 @@
     });
 
     document.getElementById('upgrade-storage-btn').addEventListener('click', () => {
-      const cap = getStorageCapacity(state.storageLevel);
-      const ratePerHour = getCoinsPerHour(state.hammerLevel);
-      if (cap / ratePerHour >= MAX_STORAGE_HOURS) return;
-
       const cost = getStorageUpgradeCost(state.storageLevel);
       if (state.coins < cost) return;
 
