@@ -287,67 +287,116 @@
       }
     }
 
-    /* Верхние таблички: Монеты, RU/EN, Хешрейт */
+    /* Верхняя панель: таблички ближе друг к другу, в стиле сцены */
     .top-hud {
       position: absolute;
-      top: 10px;
-      left: 10px;
-      right: 10px;
+      top: 9px;
+      left: 8px;
+      right: 8px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      justify-content: flex-start;
+      gap: 5px;
       z-index: 15;
       pointer-events: none;
+      flex-wrap: nowrap;
+    }
+
+    .player-badge {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(24, 34, 20, 0.92) 0%, rgba(12, 17, 11, 0.94) 100%);
+      border: 1px solid rgba(138, 255, 59, 0.45);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65), inset 0 0 8px rgba(118, 255, 46, 0.14);
+      font-size: 11px;
+      font-weight: 800;
+      color: #eaffd8;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+      backdrop-filter: blur(6px);
+      max-width: 118px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 1;
+    }
+
+    .player-gem {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      transform: rotate(45deg);
+      background: linear-gradient(135deg, #c8ff8a 0%, #48d636 60%, #1b6e18 100%);
+      box-shadow: 0 0 7px rgba(124, 255, 48, 0.75);
+      flex-shrink: 0;
+    }
+
+    #hud-username {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .hud-pill {
       pointer-events: auto;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: rgba(16, 13, 10, 0.88);
-      border: 1px solid rgba(255, 204, 92, 0.35);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
-      font-size: 13px;
+      gap: 4px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(28, 22, 16, 0.92) 0%, rgba(13, 15, 12, 0.94) 100%);
+      border: 1px solid rgba(255, 204, 92, 0.42);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65), inset 0 0 6px rgba(255, 195, 70, 0.12);
+      font-size: 11.5px;
       font-weight: 800;
       color: #fff3d1;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
       backdrop-filter: blur(6px);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .coin-dot {
-      width: 16px;
-      height: 16px;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, #fff394, #f5b719 70%, #b37400);
-      box-shadow: 0 0 8px rgba(245, 183, 25, 0.6);
+      box-shadow: 0 0 7px rgba(245, 183, 25, 0.65);
       flex-shrink: 0;
     }
 
     .hud-q {
-      width: 16px;
-      height: 16px;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.14);
-      color: #d6c9b4;
-      font-size: 11px;
+      color: #e0d3be;
+      font-size: 10px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     .lang-pill {
       pointer-events: auto;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: rgba(16, 13, 10, 0.88);
-      border: 1px solid rgba(150, 255, 59, 0.35);
-      color: #e6ffcf;
-      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 5px 7px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(22, 34, 19, 0.92) 0%, rgba(12, 17, 11, 0.94) 100%);
+      border: 1px solid rgba(138, 255, 59, 0.45);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
+      color: #e8ffd2;
+      font-size: 11px;
       font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* Компактные интерактивные рамки поверх домиков */
@@ -734,6 +783,11 @@
 <body>
   <div class="app">
     <header class="top-hud">
+      <div class="player-badge" id="player-badge" title="Игрок">
+        <span class="player-gem"></span>
+        <span id="hud-username">@Miner</span>
+      </div>
+
       <div class="hud-pill" id="coins-pill">
         <span class="coin-dot"></span>
         <span id="hud-coins">0</span>
@@ -935,6 +989,16 @@
       lastTick: Date.now()
     };
 
+    function getPlayerDisplayName() {
+      const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (user) {
+        if (user.username) return `@${user.username}`;
+        const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ').trim();
+        if (fullName) return fullName;
+      }
+      return '@Miner';
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1094,6 +1158,7 @@
       const remainingCoins = Math.max(0, cap - state.storedCoins);
       const secToFull = ratePerSec > 0 ? remainingCoins / ratePerSec : 0;
 
+      document.getElementById('hud-username').textContent = getPlayerDisplayName();
       document.getElementById('hud-coins').textContent = formatNum(state.coins);
       document.getElementById('hud-hash').textContent = `${currentH} H`;
       document.getElementById('lang-toggle').textContent = isEn ? '🌐 EN' : '🌐 RU';
