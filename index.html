@@ -29,15 +29,15 @@
       height: 100%;
       max-width: 480px;
       margin: 0 auto;
-      background: #0e1310;
+      background: transparent;
       display: flex;
       flex-direction: column;
     }
 
     .viewport {
       position: relative;
-      flex: 1;
       width: 100%;
+      height: 100%;
       overflow: hidden;
     }
 
@@ -556,7 +556,7 @@
     .hotspot-storage {
       left: 50%;
       transform: translateX(-50%);
-      bottom: 5.5%;
+      bottom: 14%;
     }
 
     .hotspot-storage:active {
@@ -1199,19 +1199,27 @@
       text-align: left;
     }
 
-    /* Нижняя панель: большие парящие и переливающиеся значки в воздухе без рамок */
+    /* Нижняя панель: полностью прозрачный фон в воздухе, без табличек */
     .bottom-nav {
-      position: relative;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
+      align-items: end;
       gap: 8px;
-      padding: 6px 10px calc(14px + env(safe-area-inset-bottom));
+      padding: 6px 10px calc(12px + env(safe-area-inset-bottom));
       background: transparent;
-      border-top: none;
+      border: none;
+      box-shadow: none;
+      pointer-events: none;
       z-index: 20;
     }
 
     .nav-btn {
+      position: relative;
+      pointer-events: auto;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1225,6 +1233,26 @@
       cursor: pointer;
       overflow: visible;
       transition: transform 0.14s ease;
+    }
+
+    .nav-btn::after {
+      content: "";
+      position: absolute;
+      bottom: 2px;
+      width: 36px;
+      height: 10px;
+      border-radius: 999px;
+      background: radial-gradient(ellipse at center, rgba(168, 255, 92, 0.9) 0%, rgba(118, 255, 46, 0.35) 55%, transparent 78%);
+      filter: blur(4px);
+      opacity: 0;
+      transform: scale(0.75);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+    }
+
+    .nav-btn.active::after {
+      opacity: 1;
+      transform: scale(1.15);
     }
 
     .nav-btn:active {
@@ -1253,6 +1281,12 @@
       --nav-scale: 1.18;
     }
 
+    .nav-icon-blog {
+      width: 48px;
+      height: 48px;
+      --nav-scale: 0.96;
+    }
+
     .nav-btn:nth-child(2) .nav-icon {
       animation-delay: -1.05s;
     }
@@ -1266,82 +1300,84 @@
         transform: translateY(0px) scale(var(--nav-scale, 1));
         filter:
           drop-shadow(0 4px 6px rgba(0, 0, 0, 0.9))
-          drop-shadow(0 0 6px rgba(124, 255, 48, 0.28))
-          brightness(0.98);
+          drop-shadow(0 0 5px rgba(124, 255, 48, 0.22))
+          brightness(0.95);
       }
       50% {
         transform: translateY(-4px) scale(calc(var(--nav-scale, 1) * 1.04));
         filter:
           drop-shadow(0 8px 10px rgba(0, 0, 0, 0.92))
-          drop-shadow(0 0 15px rgba(168, 255, 92, 0.72))
-          brightness(1.12);
+          drop-shadow(0 0 13px rgba(168, 255, 92, 0.62))
+          brightness(1.08);
       }
     }
 
     .nav-btn.active .nav-icon {
-      animation: navFloatActive 2.6s ease-in-out infinite;
+      animation: navFloatActive 2.2s ease-in-out infinite;
     }
 
     @keyframes navFloatActive {
       0%, 100% {
-        transform: translateY(-1px) scale(calc(var(--nav-scale, 1) * 1.06));
+        transform: translateY(-2px) scale(calc(var(--nav-scale, 1) * 1.12));
         filter:
-          drop-shadow(0 5px 8px rgba(0, 0, 0, 0.92))
-          drop-shadow(0 0 13px rgba(145, 255, 64, 0.75))
-          brightness(1.08);
+          drop-shadow(0 6px 10px rgba(0, 0, 0, 0.95))
+          drop-shadow(0 0 18px rgba(155, 255, 77, 0.95))
+          drop-shadow(0 0 28px rgba(215, 255, 145, 0.7))
+          brightness(1.22);
       }
       50% {
-        transform: translateY(-5px) scale(calc(var(--nav-scale, 1) * 1.1));
+        transform: translateY(-6px) scale(calc(var(--nav-scale, 1) * 1.17));
         filter:
-          drop-shadow(0 9px 12px rgba(0, 0, 0, 0.95))
-          drop-shadow(0 0 21px rgba(205, 255, 125, 0.95))
-          brightness(1.18);
+          drop-shadow(0 10px 14px rgba(0, 0, 0, 0.98))
+          drop-shadow(0 0 24px rgba(190, 255, 110, 1))
+          drop-shadow(0 0 36px rgba(124, 255, 48, 0.85))
+          brightness(1.3);
       }
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <header class="top-hud">
-      <div class="player-badge ring-pulse ring-green" id="player-badge" title="Игрок">
-        <div class="player-badge-inner">
-          <span class="player-avatar-wrap" id="player-avatar-wrap">
-            <img id="player-avatar-img" class="player-avatar-img" alt="Аватар" style="display:none;" />
-            <span id="player-avatar-fallback">M</span>
-          </span>
-          <span id="hud-username">@Miner</span>
-        </div>
-      </div>
-
-      <div class="top-right-group">
-        <button type="button" class="lang-pill ring-pulse ring-amber" id="lang-toggle" aria-label="Переключить язык">
-          <div class="lang-pill-inner">
-            <span id="lang-ru" class="is-active">RU</span>
-            <span id="lang-en">EN</span>
-          </div>
-        </button>
-
-        <div class="top-right-stack">
-          <div class="hud-pill ring-pulse ring-amber" id="hash-pill">
-            <div class="hud-pill-inner">
-              <span>⚒</span>
-              <span id="hud-hash">1.5 H</span>
-              <span class="hud-q">?</span>
-            </div>
-          </div>
-
-          <div class="hud-pill ring-pulse ring-amber" id="coins-pill">
-            <div class="hud-pill-inner">
-              <span class="coin-dot"></span>
-              <span id="hud-coins">0</span>
-              <span class="hud-q">?</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </header>
-
     <main class="viewport">
+      <header class="top-hud">
+        <div class="player-badge ring-pulse ring-green" id="player-badge" title="Игрок">
+          <div class="player-badge-inner">
+            <span class="player-avatar-wrap" id="player-avatar-wrap">
+              <img id="player-avatar-img" class="player-avatar-img" alt="Аватар" style="display:none;" />
+              <span id="player-avatar-fallback">M</span>
+            </span>
+            <span id="hud-username">@Miner</span>
+          </div>
+        </div>
+
+        <div class="top-right-group">
+          <button type="button" class="lang-pill ring-pulse ring-amber" id="lang-toggle" aria-label="Переключить язык">
+            <div class="lang-pill-inner">
+              <span id="lang-ru" class="is-active">RU</span>
+              <span id="lang-en">EN</span>
+            </div>
+          </button>
+
+          <div class="top-right-stack">
+            <div class="hud-pill ring-pulse ring-amber" id="hash-pill">
+              <div class="hud-pill-inner">
+                <span>⚒</span>
+                <span id="hud-hash">1.5 H</span>
+                <span class="hud-q">?</span>
+              </div>
+            </div>
+
+            <div class="hud-pill ring-pulse ring-amber" id="coins-pill">
+              <div class="hud-pill-inner">
+                <span class="coin-dot"></span>
+                <span id="hud-coins">0</span>
+                <span class="hud-q">?</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
       <!-- Экран 1: База -->
       <section id="screen-base" class="screen active" aria-label="База">
         <video
@@ -1536,7 +1572,7 @@
       </button>
 
       <button type="button" class="nav-btn" data-target="screen-blog" aria-label="Блог" title="Блог">
-        <img class="nav-icon" src="./icons/nav-blog.png" alt="" onerror="this.style.display='none'" />
+        <img class="nav-icon nav-icon-blog" src="./icons/nav-blog.png" alt="" onerror="this.style.display='none'" />
       </button>
     </nav>
   </div>
