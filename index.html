@@ -1199,15 +1199,15 @@
       text-align: left;
     }
 
-    /* Нижняя панель: только парящие PNG-иконки и зелёная подсветка рамок */
+    /* Нижняя панель: большие парящие и переливающиеся значки в воздухе без рамок */
     .bottom-nav {
       position: relative;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      padding: 10px 10px calc(16px + env(safe-area-inset-bottom));
-      background: rgba(9, 13, 10, 0.94);
-      border-top: 1px solid rgba(118, 255, 46, 0.24);
+      padding: 6px 10px calc(14px + env(safe-area-inset-bottom));
+      background: transparent;
+      border-top: none;
       z-index: 20;
     }
 
@@ -1215,70 +1215,88 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 52px;
-      padding: 5px 6px;
-      border-radius: 12px;
-      background: rgba(10, 16, 12, 0.42);
-      border: 1.5px solid rgba(118, 255, 46, 0.45);
+      min-height: 64px;
+      padding: 4px 6px;
+      border-radius: 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
       color: #c8f0a8;
-      box-shadow: 0 0 8px rgba(118, 255, 46, 0.18);
       cursor: pointer;
-      overflow: hidden;
-      transition: background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease;
+      overflow: visible;
+      transition: transform 0.14s ease;
+    }
+
+    .nav-btn:active {
+      transform: scale(0.94);
     }
 
     .nav-icon {
-      width: 40px;
-      height: 40px;
+      width: 56px;
+      height: 56px;
       object-fit: contain;
       display: block;
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.92));
-      animation: navFloat 2.8s ease-in-out infinite;
-      transition: filter 0.14s ease, transform 0.14s ease;
+      --nav-scale: 1.08;
+      animation: navFloatShimmer 3.2s ease-in-out infinite;
+      transition: transform 0.16s ease;
     }
 
     .nav-icon-base {
-      width: 46px;
-      height: 46px;
-      --nav-scale: 1.22;
+      width: 62px;
+      height: 62px;
+      --nav-scale: 1.16;
     }
 
     .nav-icon-tasks {
-      width: 46px;
-      height: 46px;
-      --nav-scale: 1.25;
+      width: 62px;
+      height: 62px;
+      --nav-scale: 1.18;
     }
 
     .nav-btn:nth-child(2) .nav-icon {
-      animation-delay: -0.9s;
+      animation-delay: -1.05s;
     }
 
     .nav-btn:nth-child(3) .nav-icon {
-      animation-delay: -1.8s;
+      animation-delay: -2.1s;
     }
 
-    @keyframes navFloat {
+    @keyframes navFloatShimmer {
       0%, 100% {
         transform: translateY(0px) scale(var(--nav-scale, 1));
+        filter:
+          drop-shadow(0 4px 6px rgba(0, 0, 0, 0.9))
+          drop-shadow(0 0 6px rgba(124, 255, 48, 0.28))
+          brightness(0.98);
       }
       50% {
-        transform: translateY(-2.5px) scale(var(--nav-scale, 1));
+        transform: translateY(-4px) scale(calc(var(--nav-scale, 1) * 1.04));
+        filter:
+          drop-shadow(0 8px 10px rgba(0, 0, 0, 0.92))
+          drop-shadow(0 0 15px rgba(168, 255, 92, 0.72))
+          brightness(1.12);
       }
     }
 
-    .nav-btn:active,
-    .nav-btn.active {
-      background: rgba(34, 78, 18, 0.68);
-      border-color: #a8ff5c;
-      color: #e6ffbf;
-      box-shadow:
-        0 0 18px rgba(138, 255, 59, 0.78),
-        inset 0 0 12px rgba(155, 255, 77, 0.35);
+    .nav-btn.active .nav-icon {
+      animation: navFloatActive 2.6s ease-in-out infinite;
     }
 
-    .nav-btn:active .nav-icon,
-    .nav-btn.active .nav-icon {
-      filter: drop-shadow(0 0 8px rgba(145, 255, 64, 0.85)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.95));
+    @keyframes navFloatActive {
+      0%, 100% {
+        transform: translateY(-1px) scale(calc(var(--nav-scale, 1) * 1.06));
+        filter:
+          drop-shadow(0 5px 8px rgba(0, 0, 0, 0.92))
+          drop-shadow(0 0 13px rgba(145, 255, 64, 0.75))
+          brightness(1.08);
+      }
+      50% {
+        transform: translateY(-5px) scale(calc(var(--nav-scale, 1) * 1.1));
+        filter:
+          drop-shadow(0 9px 12px rgba(0, 0, 0, 0.95))
+          drop-shadow(0 0 21px rgba(205, 255, 125, 0.95))
+          brightness(1.18);
+      }
     }
   </style>
 </head>
