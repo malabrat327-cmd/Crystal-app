@@ -977,7 +977,16 @@
       align-items: center;
       justify-content: center;
       font-size: 26px;
+      overflow: hidden;
       flex-shrink: 0;
+    }
+
+    .building-thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      padding: 4px;
     }
 
     .sheet-h2 {
@@ -1394,7 +1403,15 @@
       <div class="bottom-sheet">
         <div class="sheet-header">
           <div class="sheet-header-main">
-            <div class="building-thumb">⚒️</div>
+            <div class="building-thumb">
+              <img
+                class="building-thumb-img"
+                src="./icons/building-forge.png"
+                alt="Кузница"
+                onerror="this.style.display='none';this.nextElementSibling.style.display='inline';"
+              />
+              <span style="display:none;">⚒️</span>
+            </div>
             <div>
               <h2 class="sheet-h2" id="forge-title">Кузница</h2>
               <p class="sheet-desc" id="forge-desc">Улучшай инструмент медведя — больше хешрейт и добыча</p>
@@ -1437,7 +1454,15 @@
       <div class="bottom-sheet">
         <div class="sheet-header">
           <div class="sheet-header-main">
-            <div class="building-thumb">🏚️</div>
+            <div class="building-thumb">
+              <img
+                class="building-thumb-img"
+                src="./icons/building-storage.png"
+                alt="Склад"
+                onerror="this.style.display='none';this.nextElementSibling.style.display='inline';"
+              />
+              <span style="display:none;">🏚️</span>
+            </div>
             <div>
               <h2 class="sheet-h2" id="storage-title">Склад</h2>
               <p class="sheet-desc" id="storage-desc">
