@@ -1180,7 +1180,7 @@
       text-align: left;
     }
 
-    /* Нижняя панель с PNG-значками и зелёной подсветкой рамок */
+    /* Нижняя панель: только парящие PNG-иконки и зелёная подсветка рамок */
     .bottom-nav {
       position: relative;
       display: grid;
@@ -1196,7 +1196,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 50px;
+      min-height: 52px;
       padding: 7px 6px;
       border-radius: 12px;
       background: rgba(10, 16, 12, 0.42);
@@ -1208,8 +1208,8 @@
     }
 
     .nav-icon {
-      width: 34px;
-      height: 34px;
+      width: 38px;
+      height: 38px;
       object-fit: contain;
       display: block;
       filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.92));
@@ -1462,15 +1462,15 @@
 
     <nav class="bottom-nav" aria-label="Нижняя навигация">
       <button type="button" class="nav-btn active" data-target="screen-base" aria-label="База" title="База">
-        <img class="nav-icon" src="./icons/nav-base.png" alt="База" />
+        <img class="nav-icon" src="./icons/nav-base.png" alt="" onerror="this.style.display='none'" />
       </button>
 
       <button type="button" class="nav-btn" data-target="screen-tasks" aria-label="Задания" title="Задания">
-        <img class="nav-icon" src="./icons/nav-tasks.png" alt="Задания" />
+        <img class="nav-icon" src="./icons/nav-tasks.png" alt="" onerror="this.style.display='none'" />
       </button>
 
       <button type="button" class="nav-btn" data-target="screen-blog" aria-label="Блог" title="Блог">
-        <img class="nav-icon" src="./icons/nav-blog.png" alt="Блог" />
+        <img class="nav-icon" src="./icons/nav-blog.png" alt="" onerror="this.style.display='none'" />
       </button>
     </nav>
   </div>
@@ -1482,7 +1482,7 @@
       tg.expand();
     }
 
-    const STORAGE_KEY = 'crystal_app_state_v15';
+    const STORAGE_KEY = 'crystal_app_state_v16';
     const MAX_HAMMER_LEVEL = 120;
 
     // Базовое время склада на 1 уровне кузницы: 10 часов
