@@ -287,140 +287,6 @@
       }
     }
 
-    /* Слой фиолетовых импульсов от падающих кристаллов к Кузнице и Складу */
-    .crystal-pulse-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 13;
-      overflow: hidden;
-    }
-
-    .crystal-shard-vanish {
-      position: absolute;
-      width: 18px;
-      height: 18px;
-      margin-left: -9px;
-      margin-top: -9px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #f7d8ff 0%, #b95cff 52%, rgba(128, 32, 235, 0) 78%);
-      box-shadow: 0 0 14px rgba(196, 98, 255, 0.92);
-      mix-blend-mode: screen;
-      animation: shardVanishPulse 0.45s ease-out forwards;
-    }
-
-    @keyframes shardVanishPulse {
-      0% {
-        opacity: 0.95;
-        transform: scale(0.55);
-      }
-      65% {
-        opacity: 0.85;
-        transform: scale(1.55);
-      }
-      100% {
-        opacity: 0;
-        transform: scale(2.1);
-      }
-    }
-
-    .crystal-pulse-beam {
-      position: absolute;
-      height: 3.2px;
-      border-radius: 999px;
-      transform-origin: 0 50%;
-      background: linear-gradient(
-        90deg,
-        rgba(248, 214, 255, 0.98) 0%,
-        rgba(186, 86, 255, 0.92) 48%,
-        rgba(130, 38, 235, 0.12) 100%
-      );
-      box-shadow:
-        0 0 10px rgba(192, 92, 255, 0.95),
-        0 0 18px rgba(145, 48, 245, 0.65);
-      mix-blend-mode: screen;
-      animation: pulseBeamTravel var(--pulse-ms, 620ms) cubic-bezier(0.2, 0.75, 0.25, 1) forwards;
-    }
-
-    @keyframes pulseBeamTravel {
-      0% {
-        opacity: 0.15;
-        filter: brightness(0.9);
-      }
-      25% {
-        opacity: 1;
-        filter: brightness(1.35);
-      }
-      85% {
-        opacity: 0.9;
-        filter: brightness(1.15);
-      }
-      100% {
-        opacity: 0;
-      }
-    }
-
-    .crystal-pulse-orb {
-      position: absolute;
-      width: 11px;
-      height: 11px;
-      margin-left: -5.5px;
-      margin-top: -5.5px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #ffffff 0%, #e49eff 48%, #9b35ff 80%, transparent 100%);
-      box-shadow:
-        0 0 12px #e6a6ff,
-        0 0 22px rgba(168, 64, 255, 0.95);
-      mix-blend-mode: screen;
-      animation: pulseOrbFly var(--pulse-ms, 620ms) cubic-bezier(0.2, 0.75, 0.25, 1) forwards;
-    }
-
-    @keyframes pulseOrbFly {
-      0% {
-        opacity: 0.95;
-        transform: translate(0, 0) scale(0.75);
-      }
-      50% {
-        opacity: 1;
-        transform: translate(calc(var(--dx) * 0.52), calc(var(--dy) * 0.52 - 10px)) scale(1.25);
-      }
-      100% {
-        opacity: 0.1;
-        transform: translate(var(--dx), var(--dy)) scale(0.65);
-      }
-    }
-
-    .crystal-impact-flash {
-      position: absolute;
-      width: 34px;
-      height: 34px;
-      margin-left: -17px;
-      margin-top: -17px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(246, 208, 255, 0.95) 0%, rgba(176, 72, 255, 0.55) 50%, transparent 78%);
-      box-shadow: 0 0 18px rgba(188, 86, 255, 0.9);
-      mix-blend-mode: screen;
-      animation: impactFlashAnim 0.36s ease-out forwards;
-    }
-
-    @keyframes impactFlashAnim {
-      0% {
-        opacity: 0.95;
-        transform: scale(0.45);
-      }
-      100% {
-        opacity: 0;
-        transform: scale(1.75);
-      }
-    }
-
-    .building-plate.crystal-receive {
-      box-shadow:
-        0 0 18px rgba(192, 92, 255, 0.95),
-        0 0 28px rgba(145, 48, 245, 0.65);
-      border-radius: 12px;
-    }
-
     /* Верхняя панель: пульс движется по кругу строго по линии рамки */
     .top-hud {
       position: absolute;
@@ -665,7 +531,7 @@
     /* Интерактивные рамки зданий */
     .building-hotspot {
       position: absolute;
-      z-index: 14;
+      z-index: 13;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -789,7 +655,7 @@
       background: linear-gradient(90deg, #ff6b4a, #ffd24c);
     }
 
-    /* Экран Заданий: табличка выше головы медведя, кнопки ровно на горизонтальном брусе */
+    /* Экран Заданий: блок ниже под крышей стенда, кнопки ровно на полосе над доской */
     .tasks-scene {
       position: relative;
       width: 100%;
@@ -810,25 +676,26 @@
     .tasks-stand {
       position: relative;
       z-index: 12;
-      width: 40%;
-      max-width: 158px;
-      height: 21%;
-      margin: 214px auto 0;
+      width: 54%;
+      max-width: 215px;
+      height: 34%;
+      margin: 0 auto;
+      top: 34.5%;
       display: flex;
       flex-direction: column;
       align-items: center;
     }
 
-    /* Отсоединённые 3 кнопки прямо на горизонтальном брусе над основной доской */
+    /* 3 кнопки вкладок ровно на тёмной полосе под крышей стенда */
     .stand-beam {
       position: absolute;
-      top: -45px;
-      left: 0;
-      right: 0;
-      width: 100%;
+      top: -22px;
+      left: 3%;
+      right: 3%;
+      width: 94%;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 2.5px;
+      gap: 3px;
       background: transparent;
       border: none;
       box-shadow: none;
@@ -836,12 +703,12 @@
     }
 
     .stand-tab-btn {
-      padding: 2.5px 1.5px;
+      padding: 2.5px 2px;
       border-radius: 4px;
       border: 1px solid rgba(232, 178, 112, 0.55);
       background: linear-gradient(180deg, #563016 0%, #2f1809 100%);
       color: #f6e2c6;
-      font-size: 7px;
+      font-size: 7.5px;
       font-weight: 900;
       letter-spacing: 0;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
@@ -873,7 +740,7 @@
       flex: 1;
       width: 100%;
       min-height: 0;
-      padding: 0;
+      padding: 2px 2px 0;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -888,8 +755,8 @@
       overscroll-behavior: contain;
       display: flex;
       flex-direction: column;
-      gap: 2.5px;
-      padding: 1px 1px 2px;
+      gap: 3px;
+      padding: 1px 1px 3px;
     }
 
     .tasks-scroll-list::-webkit-scrollbar {
@@ -911,9 +778,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 3px;
-      padding: 2.5px 3.5px;
-      border-radius: 4.5px;
+      gap: 4px;
+      padding: 3px 4px;
+      border-radius: 5px;
       background: linear-gradient(180deg, #fbf1d8 0%, #ebd7ae 100%);
       border: 1px solid #b58952;
       box-shadow:
@@ -934,21 +801,21 @@
     .quest-plank-left {
       display: flex;
       align-items: center;
-      gap: 3.5px;
+      gap: 4px;
       min-width: 0;
       flex: 1;
     }
 
     .quest-icon-box {
-      width: 16px;
-      height: 16px;
-      border-radius: 3.5px;
+      width: 17px;
+      height: 17px;
+      border-radius: 4px;
       background: linear-gradient(180deg, #5d3b22 0%, #341e0f 100%);
       border: 1px solid #c99642;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 8.5px;
+      font-size: 9px;
       flex-shrink: 0;
     }
 
@@ -958,21 +825,21 @@
     }
 
     .quest-title {
-      font-size: 7.5px;
+      font-size: 8px;
       font-weight: 900;
       color: #28170a;
-      line-height: 1.05;
+      line-height: 1.08;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .quest-sub {
-      font-size: 6.4px;
+      font-size: 6.8px;
       font-weight: 700;
       color: #5c3e24;
       margin-top: 0.5px;
-      line-height: 1.05;
+      line-height: 1.08;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -983,19 +850,19 @@
       align-items: center;
       gap: 2px;
       margin-top: 0.5px;
-      font-size: 6.6px;
+      font-size: 7px;
       font-weight: 800;
       color: #8a5200;
       white-space: nowrap;
     }
 
     .quest-action-btn {
-      padding: 2px 3.5px;
-      border-radius: 3.5px;
+      padding: 2.5px 4.5px;
+      border-radius: 4px;
       border: 1px solid #8a5612;
       background: linear-gradient(180deg, #ffd859 0%, #df8d16 100%);
       color: #211204;
-      font-size: 6.6px;
+      font-size: 7px;
       font-weight: 900;
       cursor: pointer;
       white-space: nowrap;
@@ -1012,7 +879,7 @@
     }
 
     .quest-check {
-      font-size: 9px;
+      font-size: 9.5px;
       font-weight: 900;
       color: #5a4326;
       padding: 0 2px;
@@ -1471,9 +1338,6 @@
         <span class="crystal-shimmer cyan shimmer-low-right-cyan"></span>
         <span class="crystal-shimmer green shimmer-low-left-green"></span>
         <span class="crystal-shimmer green shimmer-low-right-green"></span>
-
-        <!-- Фиолетовые импульсы от исчезающих кристаллов к Кузнице и Складу -->
-        <div class="crystal-pulse-layer" id="crystal-pulse-layer" aria-hidden="true"></div>
 
         <!-- Зона нажатия на домик Кузница -->
         <button type="button" class="building-hotspot hotspot-forge" id="open-forge-btn" aria-label="Кузница">
@@ -2357,114 +2221,10 @@
       renderStand(isEn);
     }
 
-    // Фиолетовые импульсы от падающих кристаллов к домикам Кузница и Склад
-    const pulseLayer = document.getElementById('crystal-pulse-layer');
-    const forgeBtnEl = document.getElementById('open-forge-btn');
-    const storageBtnEl = document.getElementById('open-storage-btn');
-
-    const VIOLET_SHARD_SPOTS = [
-      { xPct: 24, yPct: 33 },
-      { xPct: 48, yPct: 36 },
-      { xPct: 67, yPct: 38 },
-      { xPct: 31, yPct: 61 },
-      { xPct: 56, yPct: 62 },
-      { xPct: 42, yPct: 71 },
-      { xPct: 64, yPct: 73 }
-    ];
-
-    let shardSpotIndex = 0;
-    let targetToggle = 0;
-
-    function getBuildingTargetPoint(isStorageTarget) {
-      const layerRect = pulseLayer.getBoundingClientRect();
-      const btnEl = isStorageTarget ? storageBtnEl : forgeBtnEl;
-      const btnRect = btnEl.getBoundingClientRect();
-      return {
-        x: btnRect.left - layerRect.left + btnRect.width * 0.5,
-        y: btnRect.top - layerRect.top + btnRect.height * 0.45,
-        plate: btnEl.querySelector('.building-plate')
-      };
-    }
-
-    function spawnCrystalPulse() {
-      const baseScreen = document.getElementById('screen-base');
-      if (!pulseLayer || !baseScreen || !baseScreen.classList.contains('active')) return;
-
-      const rect = pulseLayer.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-
-      const spot = VIOLET_SHARD_SPOTS[shardSpotIndex % VIOLET_SHARD_SPOTS.length];
-      shardSpotIndex += 1;
-
-      const startX = rect.width * (spot.xPct / 100);
-      const startY = rect.height * (spot.yPct / 100);
-
-      const isStorage = (targetToggle % 2) === 1;
-      targetToggle += 1;
-
-      const target = getBuildingTargetPoint(isStorage);
-      const dx = target.x - startX;
-      const dy = target.y - startY;
-      const dist = Math.hypot(dx, dy);
-      if (dist < 12) return;
-
-      const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
-      const durationMs = Math.min(820, Math.max(460, Math.round(dist * 1.9)));
-
-      // Вспышка в точке исчезновения фиолетового кристалла
-      const vanishEl = document.createElement('span');
-      vanishEl.className = 'crystal-shard-vanish';
-      vanishEl.style.left = `${startX}px`;
-      vanishEl.style.top = `${startY}px`;
-      pulseLayer.appendChild(vanishEl);
-      setTimeout(() => vanishEl.remove(), 480);
-
-      // Импульсный луч до домика
-      const beamEl = document.createElement('span');
-      beamEl.className = 'crystal-pulse-beam';
-      beamEl.style.left = `${startX}px`;
-      beamEl.style.top = `${startY}px`;
-      beamEl.style.width = `${dist}px`;
-      beamEl.style.transform = `rotate(${angleDeg}deg)`;
-      beamEl.style.setProperty('--pulse-ms', `${durationMs}ms`);
-      pulseLayer.appendChild(beamEl);
-      setTimeout(() => beamEl.remove(), durationMs + 60);
-
-      // Летящий фиолетовый сгусток импульса
-      const orbEl = document.createElement('span');
-      orbEl.className = 'crystal-pulse-orb';
-      orbEl.style.left = `${startX}px`;
-      orbEl.style.top = `${startY}px`;
-      orbEl.style.setProperty('--dx', `${dx}px`);
-      orbEl.style.setProperty('--dy', `${dy}px`);
-      orbEl.style.setProperty('--pulse-ms', `${durationMs}ms`);
-      pulseLayer.appendChild(orbEl);
-      setTimeout(() => orbEl.remove(), durationMs + 60);
-
-      // Подсветка домика в момент прибытия импульса
-      setTimeout(() => {
-        const flashEl = document.createElement('span');
-        flashEl.className = 'crystal-impact-flash';
-        flashEl.style.left = `${target.x}px`;
-        flashEl.style.top = `${target.y}px`;
-        pulseLayer.appendChild(flashEl);
-        setTimeout(() => flashEl.remove(), 380);
-
-        if (target.plate) {
-          target.plate.classList.add('crystal-receive');
-          setTimeout(() => target.plate.classList.remove('crystal-receive'), 320);
-        }
-      }, Math.max(120, durationMs - 70));
-    }
-
     setInterval(() => {
       processTimersAndProgress();
       render();
     }, 1000);
-
-    setInterval(() => {
-      spawnCrystalPulse();
-    }, 1350);
 
     document.querySelectorAll('.stand-tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -2558,9 +2318,8 @@
       buttons.forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.target === targetId);
       });
-      if (targetId === 'screen-base') {
-        if (baseVideo) baseVideo.play().catch(() => {});
-        spawnCrystalPulse();
+      if (targetId === 'screen-base' && baseVideo) {
+        baseVideo.play().catch(() => {});
       }
       if (tg && tg.HapticFeedback) {
         tg.HapticFeedback.selectionChanged();
@@ -2576,7 +2335,6 @@
     document.addEventListener('DOMContentLoaded', () => {
       if (baseVideo) baseVideo.play().catch(() => {});
       render();
-      setTimeout(spawnCrystalPulse, 350);
     });
   </script>
 </body>
