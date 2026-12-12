@@ -655,7 +655,7 @@
       background: linear-gradient(90deg, #ff6b4a, #ffd24c);
     }
 
-    /* Экран Заданий: точная посадка внутрь узкой деревянной таблички выше медведя */
+    /* Экран Заданий: уже и ниже внутри деревянного щита */
     .tasks-scene {
       position: relative;
       width: 100%;
@@ -676,10 +676,10 @@
     .tasks-stand {
       position: relative;
       z-index: 12;
-      width: 44%;
-      max-width: 176px;
-      height: 24%;
-      margin: 162px auto 0;
+      width: 40%;
+      max-width: 158px;
+      height: 27%;
+      margin: 178px auto 0;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -690,8 +690,8 @@
       width: 100%;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 3px;
-      margin-bottom: 4px;
+      gap: 2.5px;
+      margin-bottom: 3px;
       background: transparent;
       border: none;
       box-shadow: none;
@@ -701,12 +701,12 @@
     }
 
     .stand-tab-btn {
-      padding: 3px 2px;
+      padding: 2.5px 1.5px;
       border-radius: 4px;
       border: 1px solid rgba(232, 178, 112, 0.55);
       background: linear-gradient(180deg, #563016 0%, #2f1809 100%);
       color: #f6e2c6;
-      font-size: 7.4px;
+      font-size: 7px;
       font-weight: 900;
       letter-spacing: 0;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
@@ -753,7 +753,7 @@
       overscroll-behavior: contain;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2.5px;
       padding: 1px 1px 2px;
     }
 
@@ -777,8 +777,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 3px;
-      padding: 3px 4px;
-      border-radius: 5px;
+      padding: 2.5px 3.5px;
+      border-radius: 4.5px;
       background: linear-gradient(180deg, #fbf1d8 0%, #ebd7ae 100%);
       border: 1px solid #b58952;
       box-shadow:
@@ -799,21 +799,21 @@
     .quest-plank-left {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 3.5px;
       min-width: 0;
       flex: 1;
     }
 
     .quest-icon-box {
-      width: 18px;
-      height: 18px;
-      border-radius: 4px;
+      width: 16px;
+      height: 16px;
+      border-radius: 3.5px;
       background: linear-gradient(180deg, #5d3b22 0%, #341e0f 100%);
       border: 1px solid #c99642;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 9px;
+      font-size: 8.5px;
       flex-shrink: 0;
     }
 
@@ -823,21 +823,21 @@
     }
 
     .quest-title {
-      font-size: 8px;
+      font-size: 7.5px;
       font-weight: 900;
       color: #28170a;
-      line-height: 1.08;
+      line-height: 1.05;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .quest-sub {
-      font-size: 6.8px;
+      font-size: 6.4px;
       font-weight: 700;
       color: #5c3e24;
       margin-top: 0.5px;
-      line-height: 1.08;
+      line-height: 1.05;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -848,19 +848,19 @@
       align-items: center;
       gap: 2px;
       margin-top: 0.5px;
-      font-size: 7px;
+      font-size: 6.6px;
       font-weight: 800;
       color: #8a5200;
       white-space: nowrap;
     }
 
     .quest-action-btn {
-      padding: 2.5px 4px;
-      border-radius: 4px;
+      padding: 2px 3.5px;
+      border-radius: 3.5px;
       border: 1px solid #8a5612;
       background: linear-gradient(180deg, #ffd859 0%, #df8d16 100%);
       color: #211204;
-      font-size: 7px;
+      font-size: 6.6px;
       font-weight: 900;
       cursor: pointer;
       white-space: nowrap;
@@ -877,7 +877,7 @@
     }
 
     .quest-check {
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 900;
       color: #5a4326;
       padding: 0 2px;
@@ -1584,7 +1584,7 @@
       tg.expand();
     }
 
-    const STORAGE_KEY = 'crystal_app_state_v13';
+    const STORAGE_KEY = 'crystal_app_state_v14';
     const MAX_HAMMER_LEVEL = 120;
 
     // Базовое время склада на 1 уровне кузницы: 10 часов
@@ -2067,7 +2067,7 @@
               <div class="quest-text-col">
                 <div class="quest-title">${item.title}</div>
                 <div class="quest-sub">${item.sub}</div>
-                <div class="quest-reward"><span class="coin-dot" style="width:6px;height:6px;"></span>${item.reward}</div>
+                <div class="quest-reward"><span class="coin-dot" style="width:5.5px;height:5.5px;"></span>${item.reward}</div>
               </div>
             </div>
             ${rightContent}
