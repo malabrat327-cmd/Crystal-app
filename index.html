@@ -1060,6 +1060,15 @@
       align-items: center;
       justify-content: center;
       font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .tool-emoji-img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85));
     }
 
     .tool-name {
@@ -1171,6 +1180,15 @@
       color: #efffde;
       background: rgba(42, 92, 24, 0.52);
       box-shadow: 0 0 10px rgba(124, 255, 48, 0.32);
+    }
+
+    .milestone-slot-img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 2px;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.75));
     }
 
     .milestone-slot span {
@@ -1496,7 +1514,16 @@
 
         <div class="card-box">
           <div class="tool-top">
-            <div class="tool-emoji" id="current-tool-emoji">🔨</div>
+            <div class="tool-emoji" id="current-tool-emoji">
+              <img
+                id="current-tool-img"
+                class="tool-emoji-img"
+                src="./icons/axe-1.png"
+                alt=""
+                onerror="this.style.display='none';this.nextElementSibling.style.display='inline';"
+              />
+              <span id="current-tool-fallback" style="display:none;">🔨</span>
+            </div>
             <div>
               <div class="tool-name" id="current-tool-name">Деревянный молот</div>
               <div class="tool-meta" id="current-tool-meta">Уровень 1 из 120 · 1.5 H</div>
@@ -1618,12 +1645,12 @@
     const STORAGE_UPGRADE_COST_STEP = 100;
 
     const MILESTONES = [
-      { level: 1, icon: '🔨', ru: 'Деревянный молот', en: 'Wooden Hammer' },
-      { level: 20, icon: '⚒️', ru: 'Железный молот', en: 'Iron Hammer' },
-      { level: 40, icon: '⛏️', ru: 'Отбойный молот', en: 'Jackhammer' },
-      { level: 60, icon: '🔩', ru: 'Бур-тренога', en: 'Drill Rig' },
-      { level: 80, icon: '⚙️', ru: 'Горный бур', en: 'Mining Drill' },
-      { level: 100, icon: '🚜', ru: 'Экскаватор-молот', en: 'Excavator Hammer' }
+      { level: 1, icon: '🔨', img: './icons/axe-1.png', ru: 'Деревянный молот', en: 'Wooden Hammer' },
+      { level: 20, icon: '⚒️', img: './icons/axe-20.png', ru: 'Железный молот', en: 'Iron Hammer' },
+      { level: 40, icon: '⛏️', img: './icons/axe-40.png', ru: 'Отбойный молот', en: 'Jackhammer' },
+      { level: 60, icon: '🔩', img: './icons/axe-60.png', ru: 'Бур-тренога', en: 'Drill Rig' },
+      { level: 80, icon: '⚙️', img: './icons/axe-80.png', ru: 'Горный бур', en: 'Mining Drill' },
+      { level: 100, icon: '🚜', img: './icons/axe-100.png', ru: 'Экскаватор-молот', en: 'Excavator Hammer' }
     ];
 
     const defaultState = {
@@ -2209,8 +2236,17 @@
         ? 'Sets 10h coin mining rate and reduces base storage fill time by 2h per level'
         : 'Задаёт скорость добычи за 10 ч и снижает базовое время склада на 2 ч за уровень';
 
-      document.getElementById('current-tool-emoji').textContent = currentTool.icon;
-      document.getElementById('current-tool-name').textContent = isEn ? currentTool.en : currentTool.ru;
+      const currentToolLabel = isEn ? currentTool.en : currentTool.ru;
+      document.getElementById('current-tool-emoji').innerHTML = `
+        <img
+          class="tool-emoji-img"
+          src="${currentTool.img}"
+          alt="${currentToolLabel}"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='inline';"
+        />
+        <span style="display:none;">${currentTool.icon}</span>
+      `;
+      document.getElementById('current-tool-name').textContent = currentToolLabel;
       document.getElementById('current-tool-meta').textContent = isEn
         ? `Lv. ${state.hammerLevel}/${MAX_HAMMER_LEVEL} · ${formatNum(current10h)}/10h (${formatRateLabel(currentRateHour, true)})`
         : `Ур. ${state.hammerLevel}/${MAX_HAMMER_LEVEL} · ${formatNum(current10h)} за 10 ч (${formatRateLabel(currentRateHour, false)})`;
@@ -2263,7 +2299,13 @@
         const unlocked = state.hammerLevel >= m.level;
         return `
           <div class="milestone-slot ${unlocked ? 'unlocked' : ''}">
-            <span>${m.icon}</span>
+            <img
+              class="milestone-slot-img"
+              src="${m.img}"
+              alt="${m.level}"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+            />
+            <span style="display:none;">${m.icon}</span>
             ${m.level}
           </div>
         `;
