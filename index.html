@@ -1197,24 +1197,37 @@
       align-items: center;
       justify-content: center;
       min-height: 52px;
-      padding: 7px 6px;
+      padding: 5px 6px;
       border-radius: 12px;
       background: rgba(10, 16, 12, 0.42);
       border: 1.5px solid rgba(118, 255, 46, 0.45);
       color: #c8f0a8;
       box-shadow: 0 0 8px rgba(118, 255, 46, 0.18);
       cursor: pointer;
+      overflow: hidden;
       transition: background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease;
     }
 
     .nav-icon {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       object-fit: contain;
       display: block;
       filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.92));
       animation: navFloat 2.8s ease-in-out infinite;
       transition: filter 0.14s ease, transform 0.14s ease;
+    }
+
+    .nav-icon-base {
+      width: 46px;
+      height: 46px;
+      --nav-scale: 1.22;
+    }
+
+    .nav-icon-tasks {
+      width: 46px;
+      height: 46px;
+      --nav-scale: 1.25;
     }
 
     .nav-btn:nth-child(2) .nav-icon {
@@ -1227,10 +1240,10 @@
 
     @keyframes navFloat {
       0%, 100% {
-        transform: translateY(0px);
+        transform: translateY(0px) scale(var(--nav-scale, 1));
       }
       50% {
-        transform: translateY(-2.5px);
+        transform: translateY(-2.5px) scale(var(--nav-scale, 1));
       }
     }
 
@@ -1462,11 +1475,11 @@
 
     <nav class="bottom-nav" aria-label="Нижняя навигация">
       <button type="button" class="nav-btn active" data-target="screen-base" aria-label="База" title="База">
-        <img class="nav-icon" src="./icons/nav-base.png" alt="" onerror="this.style.display='none'" />
+        <img class="nav-icon nav-icon-base" src="./icons/nav-base.png" alt="" onerror="this.style.display='none'" />
       </button>
 
       <button type="button" class="nav-btn" data-target="screen-tasks" aria-label="Задания" title="Задания">
-        <img class="nav-icon" src="./icons/nav-tasks.png" alt="" onerror="this.style.display='none'" />
+        <img class="nav-icon nav-icon-tasks" src="./icons/nav-tasks.png" alt="" onerror="this.style.display='none'" />
       </button>
 
       <button type="button" class="nav-btn" data-target="screen-blog" aria-label="Блог" title="Блог">
@@ -1482,7 +1495,7 @@
       tg.expand();
     }
 
-    const STORAGE_KEY = 'crystal_app_state_v16';
+    const STORAGE_KEY = 'crystal_app_state_v17';
     const MAX_HAMMER_LEVEL = 120;
 
     // Базовое время склада на 1 уровне кузницы: 10 часов
