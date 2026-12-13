@@ -34,6 +34,128 @@
       flex-direction: column;
     }
 
+    /* Экран загрузки: предзагрузка визуала, шрифтов и видео до 100% */
+    .preloader {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 22px;
+      background:
+        radial-gradient(circle at 50% 28%, rgba(124, 255, 48, 0.16) 0%, transparent 48%),
+        radial-gradient(circle at 22% 72%, rgba(155, 72, 255, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 80% 70%, rgba(36, 195, 235, 0.14) 0%, transparent 45%),
+        linear-gradient(180deg, #0d150e 0%, #070b08 100%);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .preloader.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .preloader-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(16, 28, 15, 0.9);
+      border: 1px solid rgba(138, 255, 59, 0.45);
+      box-shadow: 0 0 14px rgba(118, 255, 46, 0.22);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #c8f5a8;
+      margin-bottom: 14px;
+    }
+
+    .preloader-title {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      text-align: center;
+      line-height: 1.15;
+      background: linear-gradient(
+        115deg,
+        #8aff3b 0%,
+        #e8ffbd 18%,
+        #54f2ff 36%,
+        #d68cff 55%,
+        #ffd859 74%,
+        #a8ff5c 90%,
+        #8aff3b 100%
+      );
+      background-size: 240% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 16px rgba(124, 255, 48, 0.35));
+      animation: titleShimerFlow 3.4s linear infinite;
+      margin-bottom: 26px;
+    }
+
+    @keyframes titleShimerFlow {
+      0% {
+        background-position: 0% 50%;
+      }
+      100% {
+        background-position: 240% 50%;
+      }
+    }
+
+    .preloader-meter-wrap {
+      width: 100%;
+      max-width: 280px;
+    }
+
+    .preloader-top-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .preloader-status {
+      font-size: 12px;
+      font-weight: 700;
+      color: #b7d6a6;
+    }
+
+    .preloader-percent {
+      font-size: 20px;
+      font-weight: 900;
+      color: #e9ffd2;
+      text-shadow: 0 0 12px rgba(138, 255, 59, 0.55);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .preloader-track {
+      position: relative;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(18, 31, 17, 0.9);
+      border: 1px solid rgba(138, 255, 59, 0.45);
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+    }
+
+    .preloader-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6cff2e 0%, #c8ff70 55%, #ffd859 100%);
+      box-shadow: 0 0 14px rgba(124, 255, 48, 0.75);
+      transition: width 0.08s linear;
+    }
+
     .viewport {
       position: relative;
       flex: 1;
@@ -59,25 +181,6 @@
       object-fit: cover;
       display: block;
       background: #090d0a;
-    }
-
-    /* Надпись CRYPTO SECRET на горизонтальном брусе шахты */
-    .timber-secret-label {
-      position: absolute;
-      top: 11.4%;
-      left: 53.6%;
-      transform: translateX(-50%);
-      z-index: 12;
-      pointer-events: none;
-      font-size: 9.8px;
-      font-weight: 900;
-      letter-spacing: 1.1px;
-      text-transform: uppercase;
-      white-space: nowrap;
-      color: rgba(30, 15, 6, 0.94);
-      text-shadow:
-        0 1px 0 rgba(235, 180, 110, 0.35),
-        0 -1px 1px rgba(8, 4, 2, 0.92);
     }
 
     /* Переливающаяся зелёная жижа в тон зелёным элементам сцены */
@@ -1373,6 +1476,20 @@
 </head>
 <body>
   <div class="app">
+    <div class="preloader" id="preloader" aria-live="polite">
+      <div class="preloader-badge">💎 Mine &amp; Forge</div>
+      <div class="preloader-title" id="preloader-title">CRYPTO SECRET APP</div>
+      <div class="preloader-meter-wrap">
+        <div class="preloader-top-row">
+          <span class="preloader-status" id="preloader-status">Загрузка визуала...</span>
+          <span class="preloader-percent" id="preloader-percent">0%</span>
+        </div>
+        <div class="preloader-track">
+          <div class="preloader-fill" id="preloader-fill"></div>
+        </div>
+      </div>
+    </div>
+
     <header class="top-hud">
       <div class="player-badge ring-pulse ring-green" id="player-badge" title="Игрок">
         <div class="player-badge-inner">
@@ -1423,9 +1540,8 @@
           loop
           muted
           playsinline
+          preload="auto"
         ></video>
-
-        <div class="timber-secret-label">CRYPTO SECRET</div>
 
         <!-- Переливающаяся зелёная жижа -->
         <span class="green-ooze ooze-mine-top"></span>
@@ -1656,6 +1772,22 @@
       { level: 60, icon: '🔩', img: './icons/axe-60.png', ru: 'Бур-тренога', en: 'Drill Rig' },
       { level: 80, icon: '⚙️', img: './icons/axe-80.png', ru: 'Горный бур', en: 'Mining Drill' },
       { level: 100, icon: '🚜', img: './icons/axe-100.png', ru: 'Экскаватор-молот', en: 'Excavator Hammer' }
+    ];
+
+    const PRELOAD_IMAGES = [
+      './tasks-bg.jpg',
+      './blog-bg.jpg',
+      './icons/building-forge.png',
+      './icons/building-storage.png',
+      './icons/nav-base.png',
+      './icons/nav-tasks.png',
+      './icons/nav-blog.png',
+      './icons/axe-1.png',
+      './icons/axe-20.png',
+      './icons/axe-40.png',
+      './icons/axe-60.png',
+      './icons/axe-80.png',
+      './icons/axe-100.png'
     ];
 
     const defaultState = {
@@ -2484,9 +2616,90 @@
       });
     });
 
+    function runPreloader() {
+      const preloaderEl = document.getElementById('preloader');
+      const percentEl = document.getElementById('preloader-percent');
+      const fillEl = document.getElementById('preloader-fill');
+      const statusEl = document.getElementById('preloader-status');
+
+      const totalTasks = PRELOAD_IMAGES.length + 2; // картинки + шрифты + видео
+      let completedTasks = 0;
+      let assetsReady = false;
+      let shownPercent = 0;
+
+      function markDone() {
+        completedTasks = Math.min(totalTasks, completedTasks + 1);
+        if (completedTasks >= totalTasks) {
+          assetsReady = true;
+          statusEl.textContent = 'Готово';
+        } else if (completedTasks > PRELOAD_IMAGES.length) {
+          statusEl.textContent = 'Запуск сцены...';
+        }
+      }
+
+      PRELOAD_IMAGES.forEach((src) => {
+        const img = new Image();
+        img.onload = markDone;
+        img.onerror = markDone;
+        img.src = src;
+      });
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(markDone).catch(markDone);
+      } else {
+        markDone();
+      }
+
+      if (baseVideo) {
+        if (baseVideo.readyState >= 3) {
+          markDone();
+        } else {
+          const onVideoReady = () => {
+            baseVideo.removeEventListener('canplaythrough', onVideoReady);
+            baseVideo.removeEventListener('loadeddata', onVideoReady);
+            baseVideo.removeEventListener('error', onVideoReady);
+            markDone();
+          };
+          baseVideo.addEventListener('canplaythrough', onVideoReady, { once: true });
+          baseVideo.addEventListener('loadeddata', onVideoReady, { once: true });
+          baseVideo.addEventListener('error', onVideoReady, { once: true });
+          baseVideo.load();
+        }
+      } else {
+        markDone();
+      }
+
+      // Страховочный лимит на случай медленной сети, чтобы прелоадер не завис
+      setTimeout(() => {
+        assetsReady = true;
+      }, 4500);
+
+      const timer = setInterval(() => {
+        const realRatio = completedTasks / totalTasks;
+        const target = assetsReady ? 100 : Math.min(92, Math.max(shownPercent + 2, Math.round(realRatio * 92)));
+
+        if (shownPercent < target) {
+          shownPercent += assetsReady ? Math.max(2, Math.ceil((100 - shownPercent) / 5)) : 1;
+          shownPercent = Math.min(target, shownPercent);
+          percentEl.textContent = `${shownPercent}%`;
+          fillEl.style.width = `${shownPercent}%`;
+        }
+
+        if (assetsReady && shownPercent >= 100) {
+          clearInterval(timer);
+          percentEl.textContent = '100%';
+          fillEl.style.width = '100%';
+          if (baseVideo) baseVideo.play().catch(() => {});
+          setTimeout(() => {
+            preloaderEl.classList.add('is-hidden');
+          }, 220);
+        }
+      }, 30);
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
-      if (baseVideo) baseVideo.play().catch(() => {});
       render();
+      runPreloader();
     });
   </script>
 </body>
