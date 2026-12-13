@@ -43,7 +43,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 28px 22px;
+      padding: 24px 20px;
       background:
         radial-gradient(circle at 50% 28%, rgba(124, 255, 48, 0.16) 0%, transparent 48%),
         radial-gradient(circle at 22% 72%, rgba(155, 72, 255, 0.16) 0%, transparent 45%),
@@ -58,55 +58,25 @@
       pointer-events: none;
     }
 
-    .preloader-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: rgba(16, 28, 15, 0.9);
-      border: 1px solid rgba(138, 255, 59, 0.45);
-      box-shadow: 0 0 14px rgba(118, 255, 46, 0.22);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      color: #c8f5a8;
-      margin-bottom: 14px;
+    .preloader-logo {
+      width: min(78vw, 290px);
+      height: auto;
+      object-fit: contain;
+      display: block;
+      mix-blend-mode: lighten;
+      filter: drop-shadow(0 0 18px rgba(124, 255, 48, 0.28));
+      animation: preloaderLogoPulse 3.2s ease-in-out infinite;
+      margin-bottom: 18px;
     }
 
-    .preloader-title {
-      font-size: 28px;
-      font-weight: 900;
-      letter-spacing: 1.6px;
-      text-transform: uppercase;
-      text-align: center;
-      line-height: 1.15;
-      background: linear-gradient(
-        115deg,
-        #8aff3b 0%,
-        #e8ffbd 18%,
-        #54f2ff 36%,
-        #d68cff 55%,
-        #ffd859 74%,
-        #a8ff5c 90%,
-        #8aff3b 100%
-      );
-      background-size: 240% 100%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      filter: drop-shadow(0 0 16px rgba(124, 255, 48, 0.35));
-      animation: titleShimerFlow 3.4s linear infinite;
-      margin-bottom: 26px;
-    }
-
-    @keyframes titleShimerFlow {
-      0% {
-        background-position: 0% 50%;
+    @keyframes preloaderLogoPulse {
+      0%, 100% {
+        transform: translateY(0px) scale(0.99);
+        filter: drop-shadow(0 0 14px rgba(124, 255, 48, 0.22));
       }
-      100% {
-        background-position: 240% 50%;
+      50% {
+        transform: translateY(-3px) scale(1.02);
+        filter: drop-shadow(0 0 24px rgba(138, 255, 59, 0.44));
       }
     }
 
@@ -1477,8 +1447,7 @@
 <body>
   <div class="app">
     <div class="preloader" id="preloader" aria-live="polite">
-      <div class="preloader-badge">💎 Mine &amp; Forge</div>
-      <div class="preloader-title" id="preloader-title">CRYPTO SECRET APP</div>
+      <img class="preloader-logo" id="preloader-logo" src="./dowloads.png" alt="CRYPTO SECRET" />
       <div class="preloader-meter-wrap">
         <div class="preloader-top-row">
           <span class="preloader-status" id="preloader-status">Загрузка визуала...</span>
@@ -1775,6 +1744,7 @@
     ];
 
     const PRELOAD_IMAGES = [
+      './dowloads.png',
       './tasks-bg.jpg',
       './blog-bg.jpg',
       './icons/building-forge.png',
